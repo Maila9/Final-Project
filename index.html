@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Project — made by arin/8b</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
+
+    <!-- TensorFlow.js & Teachable Machine Image Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <style>
+        :root {
+            --font-editorial: 'Fraunces', Georgia, serif;
+            --font-display: 'Fredoka', cursive, sans-serif;
+            --font-hand: 'Patrick Hand', cursive, sans-serif;
+            --font-pixel: 'VT323', monospace;
+            --font-body: 'Quicksand', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: #3d352e;
+            overflow-x: hidden;
+            background-color: #fbf9e8;
+            background-image: 
+                linear-gradient(to right, rgba(168, 198, 134, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(168, 198, 134, 0.25) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+
+        .font-editorial { font-family: var(--font-editorial); }
+        .font-display { font-family: var(--font-display); }
+        .font-hand { font-family: var(--font-hand); }
+        .font-pixel { font-family: var(--font-pixel); }
+
+        /* Latar Pegboard Krem Splash Screen */
+        .bg-pegboard {
+            background-color: #f6f4e8;
+            background-image: 
+                radial-gradient(#d8d3c3 3.5px, transparent 4px),
+                radial-gradient(rgba(255,255,255,0.85) 3.5px, transparent 4px);
+            background-size: 32px 32px;
+            background-position: 0 0, 1px 2px;
+        }
+
+        /* Pola Kotak-kotak Gingham Hijau Sage */
+        .bg-gingham-green {
+            background-color: #eef6e6;
+            background-image: 
+                linear-gradient(90deg, rgba(146, 189, 108, 0.28) 50%, transparent 50%),
+                linear-gradient(rgba(146, 189, 108, 0.28) 50%, transparent 50%);
+            background-size: 32px 32px;
+        }
+
+        /* Pola Grid Pink Crafty */
+        .bg-grid-pink {
+            background-color: #ff9eb5;
+            background-image: 
+                linear-gradient(to right, rgba(225, 65, 100, 0.30) 2px, transparent 2px),
+                linear-gradient(to bottom, rgba(225, 65, 100, 0.30) 2px, transparent 2px);
+            background-size: 34px 34px;
+        }
+
+        /* Pola Kertas Bergaris Diary */
+        .bg-lined-diary {
+            background-color: #fffef7;
+            background-image: linear-gradient(to bottom, transparent 31px, #d7e3fc 32px);
+            background-size: 100% 32px;
+        }
+
+        /* Pola Polkadot Hijau Retro */
+        .bg-polka-green {
+            background-color: #82b35a;
+            background-image: radial-gradient(#a7d182 2px, transparent 2px);
+            background-size: 14px 14px;
+        }
+
+        /* Efek Kertas Sobek Atas & Bawah */
+        .torn-top {
+            clip-path: polygon(
+                0% 18px, 3% 4px, 7% 16px, 11% 2px, 15% 15px, 20% 5px, 25% 18px, 
+                30% 3px, 35% 14px, 40% 2px, 45% 17px, 50% 4px, 55% 16px, 60% 1px, 
+                65% 15px, 70% 4px, 75% 18px, 80% 3px, 85% 15px, 90% 2px, 95% 16px, 
+                100% 5px, 100% 100%, 0% 100%
+            );
+        }
+
+        .torn-bottom {
+            clip-path: polygon(
+                0% 0%, 100% 0%, 100% calc(100% - 14px), 96% calc(100% - 2px), 
+                91% calc(100% - 16px), 86% calc(100% - 4px), 81% calc(100% - 15px), 
+                75% calc(100% - 2px), 70% calc(100% - 17px), 64% calc(100% - 5px), 
+                58% calc(100% - 14px), 52% calc(100% - 1px), 46% calc(100% - 16px), 
+                40% calc(100% - 3px), 34% calc(100% - 17px), 28% calc(100% - 4px), 
+                22% calc(100% - 15px), 16% calc(100% - 2px), 10% calc(100% - 16px), 
+                4% calc(100% - 4px), 0% calc(100% - 15px)
+            );
+        }
+
+        /* Washi Tape Lucu */
+        .washi-tape {
+            background-color: rgba(255, 224, 130, 0.92);
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 6px,
+                rgba(255, 255, 255, 0.55) 6px,
+                rgba(255, 255, 255, 0.55) 12px
+            );
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-left: 2px dashed rgba(255,255,255,0.85);
+            border-right: 2px dashed rgba(255,255,255,0.85);
+        }
+        .washi-pink { background-color: rgba(255, 168, 194, 0.92); }
+        .washi-blue { background-color: rgba(152, 214, 245, 0.92); }
+
+        /* Efek Stiker Putih Tebal */
+        .grocery-sticker {
+            text-shadow: 
+                -4px -4px 0 #ffffff,  
+                 4px -4px 0 #ffffff,
+                -4px  4px 0 #ffffff,
+                 4px  4px 0 #ffffff,
+                 0px -4px 0 #ffffff,
+                 0px  4px 0 #ffffff,
+                -4px  0px 0 #ffffff,
+                 4px  0px 0 #ffffff,
+                 0px  6px 12px rgba(45, 38, 30, 0.22);
+        }
+
+        /* Kartu Scrapbook & Tombol Pil */
+        .scrap-card {
+            border: 3px solid #4c4338;
+            box-shadow: 5px 5px 0px #4c4338;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pill-btn {
+            border: 2.5px solid #4c4338;
+            box-shadow: 3px 3px 0px #4c4338;
+            transition: all 0.15s ease;
+        }
+        .pill-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #4c4338;
+        }
+        .pill-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #4c4338;
+        }
+
+        /* Polaroid Frame */
+        .polaroid-frame {
+            background: #ffffff;
+            padding: 12px 12px 18px 12px;
+            border: 3px solid #4c4338;
+            box-shadow: 5px 5px 0px #4c4338;
+            transition: transform 0.25s ease;
+        }
+        .polaroid-frame:hover {
+            transform: rotate(0deg) scale(1.02) !important;
+        }
+
+        /* Animasi */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(1.5deg); }
+        }
+        .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-pulse-soft { animation: pulseGlow 2.2s ease-in-out infinite; }
+
+        /* Transisi Tirai Splash Screen */
+        .splash-exit {
+            opacity: 0;
+            transform: translateY(-100%);
+            pointer-events: none;
+        }
+
+        @keyframes pageEntrance {
+            0% { opacity: 0; transform: translateY(24px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .main-enter { animation: pageEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Marquee Bergerak ke Samping (Horizontal Infinite Scroll) */
+        @keyframes marqueeSlide {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee-tools {
+            display: flex;
+            width: max-content;
+            animation: marqueeSlide 22s linear infinite;
+        }
+        .animate-marquee-tools:hover {
+            animation-play-state: paused;
+        }
+
+        /* Rating Bintang */
+        .star-btn {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+        }
+        .star-btn:hover { transform: scale(1.18) rotate(-5deg); }
+        .star-active { filter: drop-shadow(0 6px 10px rgba(245, 179, 1, 0.45)); }
+        .star-inactive { filter: grayscale(85%) opacity(0.45); }
+
+        /* Confetti Particle */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 2.4s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- TOMBOL KONTROL SUARA LUCU MENGAMBANG -->
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+        <button 
+            id="btnToggleSound" 
+            onclick="toggleSound()" 
+            title="Nyalakan / Matikan Efek Suara Lucu"
+            class="pill-btn bg-[#fff3a1] hover:bg-[#ffe869] text-[#3d352e] font-display font-bold px-3.5 py-2 rounded-full text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel" class="hidden sm:inline">SFX ON</span>
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. SPLASH SCREEN PEMBUKA ("BONJOUR! • MADE BY ARIN/8B")   -->
+    <!-- ========================================================= -->
+    <section id="splashScreen" class="fixed inset-0 z-40 bg-pegboard flex items-center justify-center p-4 sm:p-6 overflow-y-auto transition-all duration-700 ease-in-out">
+        
+        <!-- Bunting Flags Dekoratif -->
+        <div class="fixed top-0 left-0 w-full overflow-hidden pointer-events-none select-none">
+            <svg viewBox="0 0 1200 50" class="w-full h-9 sm:h-12" preserveAspectRatio="none">
+                <path d="M0,4 Q300,32 600,6 T1200,10" fill="none" stroke="#85b35a" stroke-width="3"/>
+                <polygon points="50,10 95,16 68,42" fill="#ffb86c"/>
+                <polygon points="140,21 185,24 160,49" fill="#bce39a"/>
+                <polygon points="230,25 275,24 252,49" fill="#ff9eb5"/>
+                <polygon points="320,23 365,20 345,45" fill="#ffe680"/>
+                <polygon points="410,18 455,14 435,40" fill="#98d6f5"/>
+                <polygon points="720,13 765,17 740,42" fill="#ff9eb5"/>
+                <polygon points="810,20 855,22 832,47" fill="#ffe680"/>
+                <polygon points="900,23 945,21 924,46" fill="#98d6f5"/>
+                <polygon points="990,19 1035,16 1014,41" fill="#ffb86c"/>
+                <polygon points="1080,15 1125,12 1104,37" fill="#bce39a"/>
+            </svg>
+        </div>
+
+        <div class="relative max-w-3xl w-full mx-auto my-auto pt-4 pb-6 flex flex-col items-center">
+
+            <!-- Tag Barcode Kiri Bawah -->
+            <div class="hidden md:flex flex-col gap-3 absolute -left-4 bottom-24 z-20 transform -rotate-3">
+                <div class="bg-white border-2 border-[#4c4338] rounded-xl p-2.5 shadow-[4px_4px_0px_#4c4338] flex items-center gap-3">
+                    <div class="w-2.5 h-12 bg-[#b59cf7] rounded-full"></div>
+                    <div>
+                        <div class="font-editorial font-bold text-[#14533c] text-sm leading-tight">robotics<br>&amp; ai lab</div>
+                    </div>
+                    <svg class="w-10 h-11" viewBox="0 0 40 44">
+                        <rect x="2" y="2" width="2" height="40" fill="#222"/>
+                        <rect x="6" y="2" width="4" height="40" fill="#222"/>
+                        <rect x="13" y="2" width="1.5" height="40" fill="#222"/>
+                        <rect x="17" y="2" width="3" height="40" fill="#222"/>
+                        <rect x="23" y="2" width="2" height="40" fill="#222"/>
+                        <rect x="28" y="2" width="4" height="40" fill="#222"/>
+                        <rect x="35" y="2" width="2.5" height="40" fill="#222"/>
+                    </svg>
+                </div>
+                <div class="bg-white border-2 border-[#4c4338] rounded-xl p-2.5 shadow-[4px_4px_0px_#4c4338] flex items-center gap-3">
+                    <div>
+                        <div class="font-editorial font-bold text-[#14533c] text-sm">embedded<br>system</div>
+                    </div>
+                    <div class="w-9 h-4 bg-[#45b864] rounded-sm"></div>
+                </div>
+            </div>
+
+            <!-- Struk Belanja Miring Kanan Atas -->
+            <div class="hidden sm:block absolute -right-2 md:-right-6 -top-4 z-20 bg-[#fcfbf7] border-2 border-[#4c4338] rounded-lg p-3.5 w-52 shadow-[5px_5px_0px_rgba(76,67,56,0.35)] transform rotate-12">
+                <div class="bg-[#2b2927] text-white font-pixel text-xs px-2 py-0.5 rounded flex justify-between items-center mb-2">
+                    <span>RECEIPT</span>
+                    <span class="border border-red-400 text-red-300 px-1 rounded-full">SKL 1-5</span>
+                </div>
+                <ul class="font-hand text-xs text-[#3d352e] space-y-1 border-b border-dashed border-gray-400 pb-2">
+                    <li class="flex justify-between"><span>01 Robot Bluetooth</span><span>✓</span></li>
+                    <li class="flex justify-between"><span>02 Robot Gesture</span><span>✓</span></li>
+                    <li class="flex justify-between"><span>03 Parking AI</span><span>✓</span></li>
+                    <li class="flex justify-between"><span>04 Line Follower</span><span>✓</span></li>
+                    <li class="flex justify-between"><span>05 Transporter</span><span>✓</span></li>
+                </ul>
+                <div class="mt-2 flex justify-center">
+                    <svg class="w-32 h-6" viewBox="0 0 120 24">
+                        <rect x="4" y="2" width="2" height="20" fill="#333"/>
+                        <rect x="9" y="2" width="4" height="20" fill="#333"/>
+                        <rect x="16" y="2" width="1.5" height="20" fill="#333"/>
+                        <rect x="21" y="2" width="3" height="20" fill="#333"/>
+                        <rect x="28" y="2" width="2" height="20" fill="#333"/>
+                        <rect x="34" y="2" width="5" height="20" fill="#333"/>
+                        <rect x="43" y="2" width="2" height="20" fill="#333"/>
+                        <rect x="49" y="2" width="3" height="20" fill="#333"/>
+                        <rect x="56" y="2" width="1.5" height="20" fill="#333"/>
+                        <rect x="62" y="2" width="4" height="20" fill="#333"/>
+                        <rect x="70" y="2" width="2" height="20" fill="#333"/>
+                        <rect x="76" y="2" width="3" height="20" fill="#333"/>
+                        <rect x="84" y="2" width="5" height="20" fill="#333"/>
+                        <rect x="93" y="2" width="2" height="20" fill="#333"/>
+                        <rect x="99" y="2" width="3" height="20" fill="#333"/>
+                        <rect x="106" y="2" width="2" height="20" fill="#333"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Keranjang Kuning Ceria: BONJOUR! -->
+            <div class="relative bg-[#f5dc51] border-4 border-[#4c4338] rounded-[2.5rem] px-6 sm:px-12 py-8 sm:py-10 shadow-[8px_8px_0px_#4c4338] text-center max-w-xl w-full animate-float">
+                <div class="w-36 h-5 bg-[#e3c42b] border-3 border-[#4c4338] rounded-full mx-auto -mt-12 mb-4 shadow-sm"></div>
+
+                <div class="inline-block bg-[#ffe27a] border-4 border-[#eb6b56] rounded-full px-5 py-1 mb-2 transform rotate-3 shadow-md">
+                    <span class="font-editorial font-black text-xl sm:text-2xl text-[#14533c]">2026</span>
+                </div>
+
+                <div class="flex justify-center items-center gap-3 text-2xl sm:text-3xl mb-1 select-none">
+                    <span>🤖</span><span>🍓</span><span>⚡</span><span>🍀</span>
+                </div>
+
+                <h1 class="font-editorial font-black text-5xl sm:text-7xl md:text-8xl text-[#14533c] grocery-sticker tracking-tight leading-none select-none">
+                    Bonjour!
+                </h1>
+
+                <div class="mt-4 inline-block bg-white border-3 border-[#4c4338] rounded-full px-6 py-2 shadow-[4px_4px_0px_#4c4338] transform -rotate-1">
+                    <span class="font-editorial font-extrabold text-lg sm:text-2xl text-[#d9482b] tracking-wide">
+                        ✨ made by arin/8b ✨
+                    </span>
+                </div>
+
+                <p class="font-hand text-lg sm:text-xl text-[#4c4338] mt-4 max-w-md mx-auto leading-snug">
+                    Selamat datang di dokumentasi <b>Personal Project Robotik &amp; AI (SKL 1 – SKL 5)</b>!
+                </p>
+
+                <div class="mt-6">
+                    <button 
+                        onclick="enterWebsite()" 
+                        class="pill-btn animate-pulse-soft bg-[#ff7e9d] hover:bg-[#ff668b] text-white font-display font-bold text-xl sm:text-2xl px-9 py-3.5 rounded-full inline-flex items-center gap-3 cursor-pointer">
+                        <span>START</span>
+                        <span class="text-2xl">🚀</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KOTAK NOTIFIKASI / MESSAGE BOX KUSTOM -->
+    <div id="customToast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 max-w-sm">
+        <div class="bg-[#fffdf5] border-3 border-[#4c4338] rounded-2xl p-4 shadow-[5px_5px_0px_#4c4338] flex items-start gap-3">
+            <span id="toastIcon" class="text-2xl">✨</span>
+            <div class="flex-1">
+                <h4 id="toastTitle" class="font-display font-bold text-[#4c4338] text-sm">Info Sistem</h4>
+                <p id="toastMessage" class="font-hand text-base text-[#5a5045] leading-snug mt-0.5">Pesan notifikasi.</p>
+            </div>
+            <button onclick="hideToast()" class="text-[#4c4338] hover:text-pink-600 font-bold px-1.5 cursor-pointer">✕</button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. KONTEN UTAMA WEBSITE ("PERSONAL PROJECT")              -->
+    <!-- ========================================================= -->
+    <div id="mainWebsiteContent" class="hidden pb-16">
+        
+        <!-- Bunting Flags Atas -->
+        <div class="w-full overflow-hidden pointer-events-none select-none">
+            <svg viewBox="0 0 1200 55" class="w-full h-10 sm:h-14" preserveAspectRatio="none">
+                <path d="M0,5 Q300,35 600,8 T1200,12" fill="none" stroke="#85b35a" stroke-width="3"/>
+                <polygon points="40,11 85,17 58,44" fill="#ffb86c"/>
+                <polygon points="110,19 155,23 130,50" fill="#bce39a"/>
+                <polygon points="180,24 225,26 202,53" fill="#ff9eb5"/>
+                <polygon points="250,26 295,25 274,52" fill="#ffe680"/>
+                <polygon points="320,24 365,21 345,48" fill="#98d6f5"/>
+                <polygon points="390,19 435,15 415,43" fill="#ffb86c"/>
+                <polygon points="460,13 505,10 484,38" fill="#bce39a"/>
+                <polygon points="690,12 735,16 710,43" fill="#ff9eb5"/>
+                <polygon points="760,18 805,21 782,48" fill="#ffe680"/>
+                <polygon points="830,22 875,23 854,50" fill="#98d6f5"/>
+                <polygon points="900,23 945,21 924,48" fill="#ffb86c"/>
+                <polygon points="970,20 1015,17 994,44" fill="#bce39a"/>
+                <polygon points="1040,16 1085,13 1064,40" fill="#ff9eb5"/>
+                <polygon points="1110,12 1155,11 1134,38" fill="#ffe680"/>
+            </svg>
+        </div>
+
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-2">
+
+            <!-- HERO SECTION: RETRO BROWSER WINDOW ("PERSONAL PROJECT") -->
+            <header class="relative mb-10">
+                <div class="scrap-card rounded-3xl overflow-hidden bg-gingham-green">
+                    
+                    <!-- Top Status Bar Retro -->
+                    <div class="bg-[#3d3932] text-[#e7f5d8] px-4 py-2 flex items-center justify-between font-pixel text-lg sm:text-xl tracking-wider">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-pink-400"></span>
+                            <span class="inline-block w-3 h-3 rounded-full bg-yellow-300"></span>
+                            <span class="inline-block w-3 h-3 rounded-full bg-green-400"></span>
+                            <span class="ml-2 text-yellow-200">Q-LIA Personal Project • arin/8b</span>
+                        </div>
+                        <div class="hidden sm:block text-green-200">personal-project-arin8b.id</div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="backToSplash()" class="bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded text-sm text-yellow-200 cursor-pointer">
+                                ↺ Splash Bonjour
+                            </button>
+                            <span class="text-green-300">100% 🔋</span>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Header Polkadot Hijau -->
+                    <div class="bg-polka-green border-b-3 border-[#4c4338] py-2 px-4 text-center">
+                        <p class="font-hand text-white text-lg sm:text-xl tracking-wide drop-shadow">
+                            ✿ personal project • dokumentasi pembelajaran robotik &amp; kecerdasan buatan • made by arin/8b ✿
+                        </p>
+                    </div>
+
+                    <!-- Konten Utama Hero -->
+                    <div class="p-6 sm:p-10 relative bg-gingham-green">
+                        <div class="relative max-w-4xl mx-auto bg-[#f5dc51] rounded-3xl p-6 sm:p-9 border-3 border-[#4c4338] shadow-[6px_6px_0px_#4c4338] text-center">
+                            
+                            <div class="washi-tape washi-pink w-24 h-6 absolute -top-3 -left-4 -rotate-12 hidden sm:block"></div>
+                            <div class="washi-tape washi-blue w-24 h-6 absolute -bottom-3 -right-4 -rotate-12 hidden sm:block"></div>
+
+                            <!-- Dekorasi 4-Leaf Clover Kiri -->
+                            <div class="hidden md:flex flex-col items-center justify-center absolute -left-8 top-6 -rotate-12 bg-[#82b35a] border-3 border-white rounded-full w-24 h-24 shadow-md animate-float text-white">
+                                <span class="text-3xl">🍀</span>
+                                <span class="font-display font-bold text-[11px] leading-tight text-center mt-0.5">ROBOTIC<br>&amp; AI LAB</span>
+                            </div>
+
+                            <!-- Dekorasi Pensil & Kucing Kanan -->
+                            <div class="hidden md:flex flex-col items-center justify-center absolute -right-7 bottom-6 rotate-12 bg-white border-3 border-[#4c4338] rounded-2xl px-3.5 py-2 shadow-md animate-float">
+                                <span class="text-2xl">🐱✏️</span>
+                                <span class="font-editorial font-bold text-[#14533c] text-xs">arin / 8b</span>
+                            </div>
+
+                            <!-- Pill Tahun 2026 -->
+                            <div class="inline-block bg-white border-3 border-[#eb6b56] rounded-full px-4 py-0.5 mb-2 transform -rotate-1">
+                                <span class="font-editorial font-extrabold text-[#14533c] text-sm sm:text-base">★ EDISI 2026 • SKL 1 – SKL 5 ★</span>
+                            </div>
+
+                            <!-- Judul Utama Halaman: PERSONAL PROJECT -->
+                            <h1 class="font-editorial font-black text-4xl sm:text-6xl md:text-7xl text-[#14533c] grocery-sticker tracking-tight leading-tight">
+                                Personal Project
+                            </h1>
+                            <div class="mt-2 inline-block bg-white border-3 border-[#4c4338] rounded-full px-6 py-1.5 transform rotate-1 shadow-[3px_3px_0px_#4c4338]">
+                                <span class="font-editorial font-extrabold text-base sm:text-xl text-[#d9482b]">
+                                    made by arin/8b • Robotics &amp; Embedded AI Lab
+                                </span>
+                            </div>
+
+                            <p class="font-hand text-[#3d352e] text-lg sm:text-xl max-w-2xl mx-auto mt-4 leading-relaxed">
+                                Kumpulan proyek praktikum merakit robot pintar: <b>Robot Bluetooth</b>, <b>Robot Gesture</b>, <b>Parking AI</b>, <b>Line Follower</b>, dan <b>Robot Transporter</b> lengkap dengan foto projek &amp; deteksi kamera Teachable Machine!
+                            </p>
+                        </div>
+
+                        <!-- Navigasi Tombol Pil -->
+                        <nav aria-label="Navigasi Utama" class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                            <a href="#tools-marquee-section" onclick="playCuteClick()" class="pill-btn bg-[#ffd1a6] hover:bg-[#ffbe82] text-[#3d352e] font-display font-semibold px-4 py-2.5 rounded-full text-sm sm:text-base flex items-center gap-1.5">
+                                <span>🎨</span> Arin's Toolkit
+                            </a>
+                            <a href="#teachable-machine" onclick="playCuteClick()" class="pill-btn bg-[#ff9eb5] hover:bg-[#ff8aa6] text-[#3d352e] font-display font-semibold px-5 py-2.5 rounded-full text-sm sm:text-base flex items-center gap-2">
+                                <span>📸</span> Kamera AI (Buka / Tutup)
+                            </a>
+                            <a href="#skl-section" onclick="playCuteClick(); selectSklTab('ALL')" class="pill-btn bg-[#fff3a1] hover:bg-[#ffed78] text-[#3d352e] font-display font-semibold px-4 py-2.5 rounded-full text-sm sm:text-base">
+                                🤖 SKL 1–5 + Foto &amp; Video
+                            </a>
+                            <a href="#refleksi-section" onclick="playCuteClick()" class="pill-btn bg-[#bce8ff] hover:bg-[#9cdbff] text-[#3d352e] font-display font-semibold px-4 py-2.5 rounded-full text-sm sm:text-base">
+                                📔 My Reflection
+                            </a>
+                            <a href="#rating-section" onclick="playCuteClick()" class="pill-btn bg-[#d7f5b5] hover:bg-[#c3ee94] text-[#3d352e] font-display font-semibold px-4 py-2.5 rounded-full text-sm sm:text-base">
+                                ⭐ Rating Bintang
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===================================================== -->
+            <!-- 3. STUDIO STATEMENT ("ARIN CAN BUILD...") & MARQUEE   -->
+            <!-- ===================================================== -->
+            <section id="tools-marquee-section" class="mb-12 scroll-mt-6">
+                <div class="bg-[#0d0d0d] text-white border-3 border-[#4c4338] rounded-3xl py-9 sm:py-11 px-4 sm:px-8 shadow-[6px_6px_0px_#4c4338] overflow-hidden relative">
+                    
+                    <!-- Statement Tengah -->
+                    <div class="max-w-3xl mx-auto text-center mb-8">
+                        <span class="inline-block bg-white/10 border border-white/20 rounded-full px-3.5 py-1 font-pixel text-sm sm:text-base text-[#ffe27a] tracking-wider mb-3">
+                            ✦ CREATIVE &amp; CODING TOOLKIT • ARIN/8B ✦
+                        </span>
+                        <h2 class="font-body font-extrabold text-2xl sm:text-3xl md:text-4xl leading-snug tracking-tight">
+                            Arin can build 
+                            <span class="text-[#ff9eb5]">Robotics</span>, 
+                            <span class="text-[#6ec1f5]">Embedded AI</span>, 
+                            <span class="text-[#ffe27a]">Creative Design</span> &amp; 
+                            <span class="text-[#ff6b7a]">Interactive Web.</span>
+                        </h2>
+                    </div>
+
+                    <!-- Marquee Bergerak ke Samping (Canva, Figma, MakeCode, ibisPaint X, Clip Studio, CapCut) -->
+                    <div class="relative w-full overflow-hidden py-3.5 border-y border-white/15 bg-white/[0.03]">
+                        <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#0d0d0d] to-transparent z-10"></div>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#0d0d0d] to-transparent z-10"></div>
+
+                        <div class="animate-marquee-tools flex items-center gap-10 sm:gap-14 px-4">
+                            <!-- SET 1 -->
+                            <div class="flex items-center gap-3 shrink-0 select-none">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#00c4cc] to-[#7d2ae8] flex items-center justify-center font-editorial italic font-black text-white text-lg shadow">C</div>
+                                <span class="font-editorial italic font-extrabold text-2xl sm:text-3xl bg-gradient-to-r from-[#00c4cc] to-[#8b3dff] bg-clip-text text-transparent">Canva</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none">
+                                <svg class="w-7 h-7" viewBox="0 0 38 57" fill="none">
+                                    <path d="M19 28.5C19 23.2533 23.2533 19 28.5 19C33.7467 19 38 23.2533 38 28.5C38 33.7467 33.7467 38 28.5 38C23.2533 38 19 33.7467 19 28.5Z" fill="#1ABCFE"/>
+                                    <path d="M0 47.5C0 42.2533 4.25329 38 9.5 38H19V47.5C19 52.7467 14.7467 57 9.5 57C4.25329 57 0 52.7467 0 47.5Z" fill="#0ACF83"/>
+                                    <path d="M19 0V19H28.5C33.7467 19 38 14.7467 38 9.5C38 4.25329 33.7467 0 28.5 0H19Z" fill="#FF7262"/>
+                                    <path d="M0 9.5C0 14.7467 4.25329 19 9.5 19H19V0H9.5C4.25329 0 0 4.25329 0 9.5Z" fill="#F24E1E"/>
+                                    <path d="M0 28.5C0 33.7467 4.25329 38 9.5 38H19V19H9.5C4.25329 19 0 23.2533 0 28.5Z" fill="#A259FF"/>
+                                </svg>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-white tracking-tight">Figma</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none">
+                                <div class="w-9 h-9 rounded-xl bg-[#7b2cbf] border-2 border-[#c77dff] flex items-center justify-center text-white font-pixel text-xl font-bold shadow">&lt;/&gt;</div>
+                                <span class="font-display font-bold text-2xl sm:text-3xl text-[#e0aaff] tracking-wide">MakeCode</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none">
+                                <div class="w-9 h-9 rounded-xl bg-[#1d3557] border-2 border-[#4cc9f0] flex items-center justify-center text-[#4cc9f0] font-display font-black text-lg shadow">ibis</div>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-[#90e0ef]">ibisPaint <span class="text-[#ff5d8f]">X</span></span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none">
+                                <div class="w-9 h-9 rounded-xl bg-white text-[#0d0d0d] flex items-center justify-center font-editorial font-black text-lg shadow">CS</div>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-gray-200 tracking-tight">Clip Studio</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none">
+                                <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center shadow">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="M4 7l16 10M20 7L4 17"/>
+                                        <path d="M4 7v3M4 14v3M20 7v3M20 14v3"/>
+                                    </svg>
+                                </div>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-white tracking-tight">CapCut</span>
+                            </div>
+
+                            <!-- SET 2 (DUPLIKAT LOOP MARQUEE MULUS) -->
+                            <div class="flex items-center gap-3 shrink-0 select-none" aria-hidden="true">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#00c4cc] to-[#7d2ae8] flex items-center justify-center font-editorial italic font-black text-white text-lg shadow">C</div>
+                                <span class="font-editorial italic font-extrabold text-2xl sm:text-3xl bg-gradient-to-r from-[#00c4cc] to-[#8b3dff] bg-clip-text text-transparent">Canva</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none" aria-hidden="true">
+                                <svg class="w-7 h-7" viewBox="0 0 38 57" fill="none">
+                                    <path d="M19 28.5C19 23.2533 23.2533 19 28.5 19C33.7467 19 38 23.2533 38 28.5C38 33.7467 33.7467 38 28.5 38C23.2533 38 19 33.7467 19 28.5Z" fill="#1ABCFE"/>
+                                    <path d="M0 47.5C0 42.2533 4.25329 38 9.5 38H19V47.5C19 52.7467 14.7467 57 9.5 57C4.25329 57 0 52.7467 0 47.5Z" fill="#0ACF83"/>
+                                    <path d="M19 0V19H28.5C33.7467 19 38 14.7467 38 9.5C38 4.25329 33.7467 0 28.5 0H19Z" fill="#FF7262"/>
+                                    <path d="M0 9.5C0 14.7467 4.25329 19 9.5 19H19V0H9.5C4.25329 0 0 4.25329 0 9.5Z" fill="#F24E1E"/>
+                                    <path d="M0 28.5C0 33.7467 4.25329 38 9.5 38H19V19H9.5C4.25329 19 0 23.2533 0 28.5Z" fill="#A259FF"/>
+                                </svg>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-white tracking-tight">Figma</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none" aria-hidden="true">
+                                <div class="w-9 h-9 rounded-xl bg-[#7b2cbf] border-2 border-[#c77dff] flex items-center justify-center text-white font-pixel text-xl font-bold shadow">&lt;/&gt;</div>
+                                <span class="font-display font-bold text-2xl sm:text-3xl text-[#e0aaff] tracking-wide">MakeCode</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none" aria-hidden="true">
+                                <div class="w-9 h-9 rounded-xl bg-[#1d3557] border-2 border-[#4cc9f0] flex items-center justify-center text-[#4cc9f0] font-display font-black text-lg shadow">ibis</div>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-[#90e0ef]">ibisPaint <span class="text-[#ff5d8f]">X</span></span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none" aria-hidden="true">
+                                <div class="w-9 h-9 rounded-xl bg-white text-[#0d0d0d] flex items-center justify-center font-editorial font-black text-lg shadow">CS</div>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-gray-200 tracking-tight">Clip Studio</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0 select-none" aria-hidden="true">
+                                <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center shadow">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="M4 7l16 10M20 7L4 17"/>
+                                        <path d="M4 7v3M4 14v3M20 7v3M20 14v3"/>
+                                    </svg>
+                                </div>
+                                <span class="font-body font-extrabold text-2xl sm:text-3xl text-white tracking-tight">CapCut</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- 4. PENDETEKSIAN SECARA LANGSUNG (TEACHABLE MACHINE)   -->
+            <!-- ===================================================== -->
+            <section id="teachable-machine" class="mb-14 scroll-mt-6">
+                <div class="relative bg-[#fffdf4] scrap-card rounded-3xl p-6 sm:p-8">
+                    <div class="washi-tape washi-blue w-32 h-7 absolute -top-3.5 left-1/2 -translate-x-1/2 rotate-1"></div>
+
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-dashed border-[#b8b09c] pb-5 mb-6">
+                        <div>
+                            <div class="inline-flex items-center gap-2 bg-[#d7f5b5] border-2 border-[#4c4338] rounded-full px-3.5 py-0.5 text-xs sm:text-sm font-display font-semibold mb-2">
+                                <span>🍀</span><span>COMPUTER VISION &amp; AI LIVE</span>
+                            </div>
+                            <h2 class="font-editorial font-black text-2xl sm:text-4xl text-[#14533c]">
+                                Deteksi Langsung Teachable Machine (Buka / Tutup)
+                            </h2>
+                            <p class="font-hand text-lg sm:text-xl text-[#63584c] mt-1">
+                                Kamera menampilkan gambar wajah/tanganmu secara langsung dan mendeteksi status <b>BUKA</b> atau <b>TUTUP</b>!
+                            </p>
+                        </div>
+
+                        <div id="aiStatusBadge" class="self-start md:self-center bg-[#fff3a1] border-2 border-[#4c4338] rounded-2xl px-4 py-2 flex items-center gap-2.5 shadow-[3px_3px_0px_#4c4338]">
+                            <span id="statusDot" class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span id="statusText" class="font-pixel text-xl text-[#3d352e]">KAMERA: MENUNGGU</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        
+                        <!-- Kolom Kiri: Kontrol ON/OFF & Webcam Mirror Live -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="bg-[#f4f8eb] border-2 border-[#4c4338] rounded-2xl p-4 sm:p-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <label for="tmModelUrl" class="font-display font-semibold text-base sm:text-lg text-[#3d352e]">
+                                        🔗 Link Model Teachable Machine:
+                                    </label>
+                                    <span class="bg-[#d7f5b5] border border-[#4c4338] rounded-full px-2.5 py-0.5 font-pixel text-sm font-bold text-[#2b3a24]">
+                                        ID: NSrE-clIQ0
+                                    </span>
+                                </div>
+                                
+                                <input 
+                                    type="url" 
+                                    id="tmModelUrl" 
+                                    value="https://teachablemachine.withgoogle.com/models/NSrE-clIQ0/"
+                                    placeholder="https://teachablemachine.withgoogle.com/models/NSrE-clIQ0/"
+                                    class="w-full bg-white border-2 border-[#4c4338] rounded-xl px-4 py-2.5 font-body text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-pink-400 mb-3"
+                                >
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button 
+                                        id="btnCameraOn" 
+                                        onclick="initTeachableMachine(false)" 
+                                        class="pill-btn bg-[#7be060] hover:bg-[#66cf4a] text-[#1e3317] font-display font-bold px-5 py-3 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                                        <span>▶</span> Nyalakan Kamera (ON)
+                                    </button>
+                                    <button 
+                                        id="btnCameraOff" 
+                                        onclick="stopTeachableMachine(true)" 
+                                        disabled
+                                        class="pill-btn bg-[#ff8585] hover:bg-[#ff6b6b] disabled:opacity-45 disabled:cursor-not-allowed text-[#3d1414] font-display font-bold px-5 py-3 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                                        <span>⏹</span> Matikan Kamera (OFF)
+                                    </button>
+                                </div>
+
+                                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-hand text-[#5a5045]">
+                                    <span>*Izinkan akses kamera saat diminta browser agar gambar kita tampil langsung.</span>
+                                    <button onclick="startDemoSimulation()" class="underline font-bold text-[#1c85d0] hover:text-pink-600 cursor-pointer">
+                                        ✨ Mode Demo Simulasi (Buka / Tutup)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Bingkai Webcam Gingham Hijau -->
+                            <div class="bg-gingham-green p-4 sm:p-5 rounded-3xl border-3 border-[#4c4338] shadow-[5px_5px_0px_#4c4338] relative">
+                                <span class="absolute -top-4 -left-3 text-3xl select-none transform -rotate-12">🍀</span>
+                                <span class="absolute -bottom-4 -right-3 text-3xl select-none transform rotate-12">✨</span>
+
+                                <div id="liveCamBadge" class="hidden absolute top-7 left-7 z-20 bg-red-600 text-white border-2 border-white rounded-full px-3 py-0.5 font-pixel text-base tracking-wider flex items-center gap-1.5 shadow">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span> LIVE CAM
+                                </div>
+
+                                <div id="camOverlayStateBadge" class="hidden absolute bottom-7 left-1/2 -translate-x-1/2 z-20 bg-white/95 border-3 border-[#4c4338] rounded-full px-5 py-1.5 shadow-[4px_4px_0px_#4c4338] font-display font-bold text-base sm:text-lg whitespace-nowrap">
+                                    🟢 BUKA (OPEN)
+                                </div>
+
+                                <div id="webcam-wrapper" class="relative w-full aspect-video bg-[#2b2927] rounded-2xl border-3 border-[#4c4338] overflow-hidden flex flex-col items-center justify-center text-center p-4">
+                                    <div id="webcam-placeholder" class="space-y-3 p-2">
+                                        <div class="w-16 h-16 mx-auto bg-[#fff3a1] border-2 border-[#4c4338] rounded-2xl flex items-center justify-center text-3xl shadow-[3px_3px_0px_#4c4338]">
+                                            📷
+                                        </div>
+                                        <h3 class="font-display font-bold text-white text-lg sm:text-xl">Kamera Siap Menampilkan Gambar Kamu</h3>
+                                        <p class="font-hand text-gray-300 text-base sm:text-lg max-w-md mx-auto">
+                                            Klik tombol hijau <b class="text-green-300">▶ Nyalakan Kamera (ON)</b> untuk memunculkan kamera &amp; mendeteksi posisi <b>BUKA</b> atau <b>TUTUP</b>.
+                                        </p>
+                                    </div>
+
+                                    <div id="webcam-container" class="w-full h-full flex items-center justify-center hidden"></div>
+
+                                    <div id="demo-canvas-overlay" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#233238] to-[#1a2226] text-white p-4">
+                                        <div id="demoEmojiVisual" class="text-6xl sm:text-7xl mb-2 animate-bounce">🖐️</div>
+                                        <div class="bg-black/50 border border-white/20 rounded-full px-4 py-1 font-pixel text-xl text-green-300">
+                                            SIMULASI DETEKSI BUKA / TUTUP
+                                        </div>
+                                        <p class="font-hand text-base text-gray-300 mt-1.5">Uji langsung status Buka atau Tutup di bawah ini:</p>
+                                        <div class="mt-3 flex flex-wrap justify-center gap-3">
+                                            <button onclick="setDemoBukaTutup('BUKA')" class="bg-[#7be060] hover:bg-[#66cf4a] text-[#1e3317] border-2 border-white rounded-full px-4 py-1.5 text-sm font-display font-bold cursor-pointer">🟢 Simulasi BUKA (Open)</button>
+                                            <button onclick="setDemoBukaTutup('TUTUP')" class="bg-[#ff8585] hover:bg-[#ff6b6b] text-[#3d1414] border-2 border-white rounded-full px-4 py-1.5 text-sm font-display font-bold cursor-pointer">🔴 Simulasi TUTUP (Close)</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Kanan: Indikator Besar BUKA / TUTUP & Progress Bar -->
+                        <div class="lg:col-span-5 bg-[#fff6f8] border-3 border-[#4c4338] rounded-3xl p-5 sm:p-6 shadow-[5px_5px_0px_#4c4338] relative">
+                            <div class="washi-tape w-24 h-6 absolute -top-3 right-6 rotate-3"></div>
+                            
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-[#3d352e] flex items-center gap-2 mb-1">
+                                <span>📊</span> Status Deteksi AI
+                            </h3>
+                            <p class="font-hand text-base sm:text-lg text-[#63584c] mb-4">
+                                Hasil klasifikasi langsung dari model Teachable Machine:
+                            </p>
+
+                            <div id="openCloseBigCard" class="bg-white border-3 border-[#4c4338] rounded-2xl p-5 mb-5 text-center shadow-[4px_4px_0px_#4c4338] transition-colors duration-300">
+                                <span class="text-xs font-display uppercase tracking-wider text-pink-600 font-bold">Status Terdeteksi:</span>
+                                <div id="openCloseStatusBig" class="font-editorial font-black text-3xl sm:text-4xl text-[#3d352e] mt-1">
+                                    ⏳ MENUNGGU KAMERA
+                                </div>
+                                <div id="topPredictionLabel" class="font-display font-semibold text-base text-[#5a5045] mt-1">
+                                    Kelas: -
+                                </div>
+                                <div id="topPredictionScore" class="font-pixel text-2xl text-[#1c85d0] mt-0.5">
+                                    Akurasi: 0%
+                                </div>
+                            </div>
+
+                            <div id="label-container" class="space-y-3.5">
+                                <div>
+                                    <div class="flex justify-between font-display text-sm font-semibold mb-1">
+                                        <span>Buka (Open)</span>
+                                        <span>0%</span>
+                                    </div>
+                                    <div class="w-full h-4 bg-white border-2 border-[#4c4338] rounded-full overflow-hidden">
+                                        <div class="h-full bg-[#7ac16c] rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-display text-sm font-semibold mb-1">
+                                        <span>Tutup (Close)</span>
+                                        <span>0%</span>
+                                    </div>
+                                    <div class="w-full h-4 bg-white border-2 border-[#4c4338] rounded-full overflow-hidden">
+                                        <div class="h-full bg-[#ff866b] rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 bg-[#fff9d6] border-2 border-dashed border-[#4c4338] rounded-xl p-3.5 text-xs sm:text-sm font-hand text-[#4c4338]">
+                                <b>💡 Info Deteksi:</b> Sistem otomatis mengenali posisi <b>BUKA (Open)</b> maupun <b>TUTUP (Close)</b> dari kelas model Teachable Machine <span class="font-bold">NSrE-clIQ0</span>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- 5. SECTION SKL 1 - SKL 5 (TORN-PAPER PINK GRID)       -->
+            <!-- ===================================================== -->
+            <section id="skl-section" class="relative mb-14 scroll-mt-6">
+                <div class="bg-grid-pink torn-top torn-bottom py-12 px-4 sm:px-8 border-y-2 border-[#4c4338]/20 relative">
+                    
+                    <!-- Dekorasi Penggaris Kiri & Pensil Kanan -->
+                    <svg class="hidden lg:block w-48 h-12 absolute top-7 left-8 transform -rotate-6 pointer-events-none" viewBox="0 0 240 50">
+                        <rect x="2" y="2" width="236" height="44" rx="6" fill="#bce3fa" stroke="#4c4338" stroke-width="3"/>
+                        <line x1="30" y1="2" x2="30" y2="18" stroke="#4c4338" stroke-width="2.5"/>
+                        <line x1="60" y1="2" x2="60" y2="12" stroke="#4c4338" stroke-width="2"/>
+                        <line x1="90" y1="2" x2="90" y2="18" stroke="#4c4338" stroke-width="2.5"/>
+                        <line x1="120" y1="2" x2="120" y2="12" stroke="#4c4338" stroke-width="2"/>
+                        <line x1="150" y1="2" x2="150" y2="18" stroke="#4c4338" stroke-width="2.5"/>
+                        <line x1="180" y1="2" x2="180" y2="12" stroke="#4c4338" stroke-width="2"/>
+                        <line x1="210" y1="2" x2="210" y2="18" stroke="#4c4338" stroke-width="2.5"/>
+                    </svg>
+
+                    <svg class="hidden lg:block w-48 h-16 absolute top-6 right-8 transform rotate-12 pointer-events-none" viewBox="0 0 220 60">
+                        <rect x="20" y="20" width="150" height="18" rx="3" fill="#82b35a" stroke="#4c4338" stroke-width="3"/>
+                        <polygon points="170,20 205,29 170,38" fill="#ffe0b2" stroke="#4c4338" stroke-width="3"/>
+                        <polygon points="193,26 205,29 193,32" fill="#4c4338"/>
+                        <rect x="5" y="20" width="18" height="18" rx="4" fill="#fff3a1" stroke="#4c4338" stroke-width="3"/>
+                    </svg>
+
+                    <div class="text-center max-w-3xl mx-auto mb-8">
+                        <div class="inline-block bg-white border-2 border-[#4c4338] rounded-full px-4 py-1 mb-2 shadow-[3px_3px_0px_#4c4338]">
+                            <span class="font-pixel text-lg sm:text-xl text-[#e14164] font-bold">★ PERSONAL PROJECT • SKL 1 – SKL 5 ★</span>
+                        </div>
+                        <h2 class="font-editorial font-black text-3xl sm:text-5xl text-[#14533c] grocery-sticker">
+                            Dokumentasi Foto, Video &amp; Materi SKL 1 – 5
+                        </h2>
+                        <p class="font-hand text-xl sm:text-2xl text-[#3d352e] bg-white/90 rounded-2xl px-4 py-2 mt-3 border-2 border-[#4c4338] inline-block">
+                            Tampilkan semua SKL sekaligus atau pilih tab SKL tertentu di bawah ini!
+                        </p>
+                    </div>
+
+                    <!-- Tab Selector: ALL + SKL 1 - SKL 5 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 max-w-6xl mx-auto mb-8" id="sklTabsContainer"></div>
+
+                    <!-- Input Upload Foto Custom Tersembunyi -->
+                    <input type="file" id="sklPhotoUploadInput" accept="image/*" class="hidden" onchange="handleCustomSklPhotoChange(event)">
+
+                    <!-- Container Kartu SKL -->
+                    <div id="sklCardsListContainer" class="max-w-6xl mx-auto space-y-10"></div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- 6. ARIN'S REFLECTION DIARY (KERTAS BERGARIS SCRAPBOOK) -->
+            <!-- ===================================================== -->
+            <section id="refleksi-section" class="mb-14 scroll-mt-6">
+                <div class="relative bg-lined-diary scrap-card rounded-3xl p-6 sm:p-9">
+                    <div class="washi-tape w-32 h-7 absolute -top-3.5 left-10 -rotate-2"></div>
+                    <div class="washi-tape washi-blue w-28 h-7 absolute -top-3.5 right-10 rotate-2"></div>
+
+                    <div class="text-center max-w-2xl mx-auto mb-8">
+                        <div class="inline-flex items-center gap-2 bg-[#ffe27a] border-2 border-[#4c4338] rounded-full px-4 py-0.5 text-xs sm:text-sm font-display font-bold mb-2">
+                            <span>📔</span><span>MY REFLECTION • ARIN/8B</span>
+                        </div>
+                        <h2 class="font-editorial font-black text-3xl sm:text-4xl text-[#14533c]">
+                            My Reflection — Cerita Belajar Embedded &amp; AI
+                        </h2>
+                        <p class="font-hand text-lg sm:text-xl text-[#5a5045] mt-1">
+                            Cerita jujur dari Arin selama mencoba hal-hal baru, menghadapi error, dan mencari semangat berkarya!
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <!-- Kartu 1: Senang Banget Mencoba Hal Baru -->
+                        <div class="bg-[#e8f8dc] border-2 border-[#4c4338] rounded-2xl p-5 shadow-[4px_4px_0px_#4c4338] flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2.5 mb-3">
+                                    <span class="text-3xl">🥳</span>
+                                    <h3 class="font-display font-bold text-lg sm:text-xl text-[#1e4620]">Senang Mencoba Hal Baru</h3>
+                                </div>
+                                <p class="font-hand text-lg text-[#3d352e] leading-relaxed">
+                                    <b>Absolutely udah seneng banget</b> bisa nyoba hal-hal baru di dunia robotik, sensor, coding Micro:bit, dan AI dari awal! Rasanya seru banget pas lihat robot yang dirakit sendiri akhirnya bisa bergerak dan jalan sesuai perintah.
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-2 border-t border-dashed border-[#4c4338]/30 font-pixel text-sm text-[#1e4620]">
+                                ★ EXCITEMENT &amp; CURIOSITY
+                            </div>
+                        </div>
+
+                        <!-- Kartu 2: Tantangan & Kadang Ada Error -->
+                        <div class="bg-[#ffe8ee] border-2 border-[#4c4338] rounded-2xl p-5 shadow-[4px_4px_0px_#4c4338] flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2.5 mb-3">
+                                    <span class="text-3xl">😅</span>
+                                    <h3 class="font-display font-bold text-lg sm:text-xl text-[#7a1c36]">Tantangan &amp; Ada Error</h3>
+                                </div>
+                                <p class="font-hand text-lg text-[#3d352e] leading-relaxed">
+                                    Tapi kadang waktu lagi merakit atau ngoding itu <b>suka ada aja bagian yang error</b>—mulai dari kabel yang kurang pas, sensor yang belum responsif, sampai bug kode. Dari situ aku belajar lebih teliti memperbaiki pelan-pelan.
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-2 border-t border-dashed border-[#4c4338]/30 font-pixel text-sm text-[#7a1c36]">
+                                ★ DEBUGGING &amp; PATIENCE
+                            </div>
+                        </div>
+
+                        <!-- Kartu 3: Cari Motivasi di Pinterest & YouTube -->
+                        <div class="bg-[#e5f4ff] border-2 border-[#4c4338] rounded-2xl p-5 shadow-[4px_4px_0px_#4c4338] flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2.5 mb-3">
+                                    <span class="text-3xl">📌</span>
+                                    <h3 class="font-display font-bold text-lg sm:text-xl text-[#13466e]">Motivasi dari Pinterest &amp; YouTube</h3>
+                                </div>
+                                <p class="font-hand text-lg text-[#3d352e] leading-relaxed">
+                                    Buat nyari motivasi biar makin semangat buatnya, biasanya <b>aku cari inspirasi dan referensi ide keren di Pinterest atau YouTube</b>! Dari situ muncul banyak ide kreatif baru buat nerusin projeknya sampai selesai.
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-2 border-t border-dashed border-[#4c4338]/30 font-pixel text-sm text-[#13466e]">
+                                ★ CREATIVE INSPIRATION
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Catatan Refleksi Pribadi -->
+                    <div class="bg-white border-2 border-[#4c4338] rounded-2xl p-5 shadow-[3px_3px_0px_#4c4338]">
+                        <label for="personalNoteInput" class="font-display font-bold text-base sm:text-lg text-[#3d352e] flex items-center gap-2 mb-2">
+                            <span>✍️</span> Tambah Catatan Refleksi Tambahan:
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input 
+                                type="text" 
+                                id="personalNoteInput" 
+                                placeholder="Tulis catatan tambahan di sini (tersimpan otomatis)..."
+                                class="flex-1 bg-[#fffdf5] border-2 border-[#4c4338] rounded-xl px-4 py-2.5 font-hand text-lg focus:outline-none focus:ring-2 focus:ring-pink-400"
+                            >
+                            <button 
+                                onclick="savePersonalReflection()" 
+                                class="pill-btn bg-[#ff9eb5] hover:bg-[#ff85a2] text-[#3d352e] font-display font-bold px-5 py-2.5 rounded-xl text-sm sm:text-base cursor-pointer">
+                                💾 Simpan Catatan
+                            </button>
+                        </div>
+                        <p id="savedNoteDisplay" class="font-hand text-base text-[#14533c] mt-2.5 hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- 7. RATING 5 BINTANG EMAS 3D INTERAKTIF & FOOTER       -->
+            <!-- ===================================================== -->
+            <section id="rating-section" class="scroll-mt-6">
+                <div class="max-w-3xl mx-auto bg-[#f6f4e8] border-3 border-[#4c4338] rounded-3xl p-6 sm:p-9 shadow-[6px_6px_0px_#4c4338] text-center relative">
+                    <div class="washi-tape w-28 h-6 absolute -top-3 left-1/2 -translate-x-1/2"></div>
+
+                    <span class="inline-block bg-[#ffe27a] border-2 border-[#4c4338] rounded-full px-4 py-0.5 font-display font-bold text-xs sm:text-sm text-[#3d352e] mb-2">
+                        ✨ GIVE A STAR RATING ✨
+                    </span>
+                    <h2 class="font-editorial font-black text-2xl sm:text-4xl text-[#14533c]">
+                        Beri Rating untuk Personal Project Arin/8b!
+                    </h2>
+                    <p class="font-hand text-lg sm:text-xl text-[#5a5045] mt-1 mb-6">
+                        Klik bintang emas di bawah ini untuk memberikan penilaian &amp; dengarkan efek suaranya!
+                    </p>
+
+                    <div id="starRatingContainer" class="flex items-center justify-center gap-2 sm:gap-5 my-4" role="radiogroup" aria-label="Rating Bintang"></div>
+
+                    <div id="ratingFeedbackBox" class="mt-4 inline-block bg-white border-2 border-[#4c4338] rounded-2xl px-5 py-2.5 shadow-[3px_3px_0px_#4c4338]">
+                        <p id="ratingFeedbackText" class="font-hand text-lg sm:text-xl font-bold text-[#3d352e]">
+                            ⭐⭐⭐⭐⭐ 5/5 Bintang — Keren banget karyanya Arin/8b!
+                        </p>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t-2 border-dashed border-[#c7c2b6]">
+                        <p class="font-editorial font-black text-2xl sm:text-3xl text-[#14533c]">
+                            Arin ✨ • Kelas 8B — Personal Project 2026
+                        </p>
+                        <p class="font-hand text-base sm:text-lg text-[#63584c] mt-1">
+                            Robotics &amp; Embedded AI Lab • Made with Creativity
+                        </p>
+                        <button 
+                            onclick="copyFullSourceCode()" 
+                            class="mt-4 pill-btn bg-[#fff3a1] hover:bg-[#ffe45e] text-[#3d352e] font-display font-bold px-4 py-2 rounded-full text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer">
+                            <span>📋</span> Salin Full Code index.html
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: AUDIO, FOTO ROBOT, AI TEACHABLE MACHINE       -->
+    <!-- ========================================================= -->
+    <script>
+        /* ========================================================= */
+        /* 1. SYNTHESIZER EFEK SUARA LUCU (WEB AUDIO API)            */
+        /* ========================================================= */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            if (soundEnabled) {
+                icon.innerText = '🔊';
+                label.innerText = 'SFX ON';
+                playCuteClick();
+            } else {
+                icon.innerText = '🔇';
+                label.innerText = 'SFX OFF';
+            }
+        }
+
+        function playCuteClick() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                const now = ctx.currentTime;
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            } catch (e) {}
+        }
+
+        function playStartMelody() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                const now = ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    const startTime = now + idx * 0.085;
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.16, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.23);
+                });
+            } catch (e) {}
+        }
+
+        function playStarChime(starCount) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const scale = [523.25, 587.33, 659.25, 783.99, 1046.50];
+                const freq = scale[Math.min(starCount - 1, 4)];
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.16);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.29);
+            } catch (e) {}
+        }
+
+        /* ========================================================= */
+        /* 2. SPLASH SCREEN -> PERSONAL PROJECT + AUTO-START CAM     */
+        /* ========================================================= */
+        function enterWebsite() {
+            playStartMelody();
+            const splash = document.getElementById('splashScreen');
+            const mainContent = document.getElementById('mainWebsiteContent');
+
+            splash.classList.add('splash-exit');
+            setTimeout(() => {
+                splash.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                mainContent.classList.add('main-enter');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                initTeachableMachine(true);
+            }, 550);
+        }
+
+        function backToSplash() {
+            playCuteClick();
+            const splash = document.getElementById('splashScreen');
+            const mainContent = document.getElementById('mainWebsiteContent');
+            mainContent.classList.add('hidden');
+            mainContent.classList.remove('main-enter');
+            splash.classList.remove('hidden', 'splash-exit');
+        }
+
+        /* ========================================================= */
+        /* 3. GENERATOR GAMBAR PROJEK ROBOT MICRO:BIT                */
+        /* ========================================================= */
+        let defaultRobotPhotoDataUrl = "";
+        const customSklPhotos = {};
+        let currentUploadTargetSklId = null;
+
+        function generateDefaultRobotProjectImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 480;
+            const ctx = canvas.getContext('2d');
+
+            // Lantai keramik krem terang
+            const floorGrad = ctx.createLinearGradient(0, 0, 640, 480);
+            floorGrad.addColorStop(0, '#e8e2d5');
+            floorGrad.addColorStop(1, '#d6cfc0');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(0, 0, 640, 480);
+
+            // Garis nat keramik diagonal
+            ctx.strokeStyle = 'rgba(130, 120, 105, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 150); ctx.lineTo(640, 290);
+            ctx.moveTo(0, 340); ctx.lineTo(640, 470);
+            ctx.moveTo(220, 0); ctx.lineTo(80, 480);
+            ctx.moveTo(510, 0); ctx.lineTo(370, 480);
+            ctx.stroke();
+
+            // Bayangan mobil robot
+            ctx.fillStyle = 'rgba(40, 35, 30, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(325, 365, 155, 58, -0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Roda kanan bawah
+            ctx.fillStyle = '#1b1d1f';
+            ctx.beginPath();
+            ctx.ellipse(435, 325, 34, 46, -0.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#d9dfe6';
+            ctx.beginPath();
+            ctx.ellipse(442, 325, 16, 23, -0.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bak bagian dalam (putih bergaris)
+            ctx.fillStyle = '#eef0f2';
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(145, 225);
+            ctx.lineTo(355, 170);
+            ctx.lineTo(485, 230);
+            ctx.lineTo(295, 315);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Alas dalam merah
+            ctx.fillStyle = '#c94a4a';
+            ctx.beginPath();
+            ctx.moveTo(185, 240);
+            ctx.lineTo(350, 195);
+            ctx.lineTo(445, 240);
+            ctx.lineTo(295, 300);
+            ctx.closePath();
+            ctx.fill();
+
+            // Modul baterai & Micro:bit hitam
+            ctx.fillStyle = '#1d1f21';
+            ctx.beginPath();
+            ctx.moveTo(245, 245);
+            ctx.lineTo(355, 210);
+            ctx.lineTo(415, 245);
+            ctx.lineTo(305, 290);
+            ctx.closePath();
+            ctx.fill();
+
+            // Papan BBC Micro:bit berdiri dengan LED matrix merah menyala
+            ctx.fillStyle = '#18191b';
+            ctx.fillRect(322, 162, 66, 56);
+            ctx.strokeStyle = '#e6b800';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(322, 162, 66, 56);
+
+            // Cahaya glow merah LED matrix
+            const ledGlow = ctx.createRadialGradient(355, 192, 4, 355, 192, 55);
+            ledGlow.addColorStop(0, 'rgba(255, 45, 45, 0.85)');
+            ledGlow.addColorStop(1, 'rgba(255, 45, 45, 0)');
+            ctx.fillStyle = ledGlow;
+            ctx.beginPath();
+            ctx.arc(355, 192, 55, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Titik LED merah 5x5
+            ctx.fillStyle = '#ff3b3b';
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    if ((r + c) % 2 === 0 || r === 2) {
+                        ctx.beginPath();
+                        ctx.arc(342 + c * 6, 178 + r * 6, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // Kabel power hitam ke atas Micro:bit
+            ctx.fillStyle = '#111';
+            ctx.fillRect(348, 118, 14, 44);
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(355, 118);
+            ctx.bezierCurveTo(355, 85, 415, 120, 415, 210);
+            ctx.stroke();
+
+            // Dinding body luar hitam depan & samping
+            ctx.fillStyle = '#252729';
+            ctx.beginPath();
+            ctx.moveTo(145, 225);
+            ctx.lineTo(295, 315);
+            ctx.lineTo(285, 385);
+            ctx.lineTo(155, 295);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#1c1e20';
+            ctx.beginPath();
+            ctx.moveTo(295, 315);
+            ctx.lineTo(485, 230);
+            ctx.lineTo(465, 305);
+            ctx.lineTo(285, 385);
+            ctx.closePath();
+            ctx.fill();
+
+            // Strip Stiker Atas (Putih - Panah Merah - Hijau - Panah Merah - Putih)
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(138, 220);
+            ctx.lineTo(168, 206);
+            ctx.lineTo(318, 296);
+            ctx.lineTo(288, 314);
+            ctx.closePath();
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fill();
+            ctx.strokeStyle = '#444';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(178, 225);
+            ctx.lineTo(198, 215);
+            ctx.lineTo(282, 266);
+            ctx.lineTo(262, 278);
+            ctx.closePath();
+            ctx.fillStyle = '#68b853';
+            ctx.fill();
+
+            ctx.fillStyle = '#d9383a';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('↗', 152, 232);
+            ctx.fillText('↘', 274, 303);
+            ctx.restore();
+
+            // Selotip kuning di sudut bawah
+            ctx.fillStyle = '#e3cc44';
+            ctx.fillRect(262, 355, 24, 18);
+            ctx.fillRect(292, 356, 22, 16);
+
+            // Watermark kecil sudut kanan bawah
+            ctx.fillStyle = 'rgba(40,35,30,0.65)';
+            ctx.fillRect(455, 442, 170, 26);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('📷 Robot Project • arin/8b', 466, 459);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function triggerSklPhotoUpload(sklId) {
+            playCuteClick();
+            currentUploadTargetSklId = sklId;
+            document.getElementById('sklPhotoUploadInput').click();
+        }
+
+        function handleCustomSklPhotoChange(event) {
+            const file = event.target.files[0];
+            if (!file || !currentUploadTargetSklId) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customSklPhotos[currentUploadTargetSklId] = e.target.result;
+                renderSklCards();
+                showToast(`Foto SKL ${currentUploadTargetSklId} Diperbarui!`, "Foto projek baru berhasil dipasang pada kartu SKL.", "📸");
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        /* ========================================================= */
+        /* 4. DATA & RENDER SKL 1 - SKL 5 (FOTO + VIDEO + MATERI)    */
+        /* ========================================================= */
+        const sklData = [
+            {
+                id: 1,
+                code: "SKL 1",
+                title: "ROBOT BLUETOOTH",
+                emoji: "📱",
+                badgeColor: "bg-[#fff3a1]",
+                photoCaption: "Unit Robot SKL 1 • Kendali Bluetooth",
+                youtubeId: "c072N5SuDpA",
+                youtubeUrl: "https://youtu.be/c072N5SuDpA?si=5AAXU9jeI0CtIUT1",
+                tagline: "Kendali Mobil Robot Nirkabel via Smartphone Android",
+                components: [
+                    "Mikrokontroler (Micro:bit / Arduino Uno R3)",
+                    "Modul Bluetooth HC-05 / BLE Built-in",
+                    "Motor Driver L298N / Motor Shield",
+                    "2x Motor DC Gearbox + Roda Karet",
+                    "Chassis Robot Custom + Kotak Baterai",
+                    "Kabel Jumper & Aplikasi Bluetooth RC Controller"
+                ],
+                steps: [
+                    { stepTitle: "1. Perakitan Mekanik Chassis & Motor", desc: "Pasang motor DC gearbox pada chassis robot, pasangkan roda karet pada poros motor, serta rangkai bodi pelindung dengan rapi." },
+                    { stepTitle: "2. Pemasangan Modul Driver & Mikrokontroler", desc: "Pasang papan mikrokontroler dan driver motor di bagian tengah chassis menggunakan spacer/perekat agar kuat saat bergerak." },
+                    { stepTitle: "3. Pengkabelan (Wiring) Motor & Bluetooth", desc: "Hubungkan terminal motor kiri-kanan ke driver motor dan sambungkan jalur komunikasi serial Bluetooth sesuai pin." },
+                    { stepTitle: "4. Pemrograman Logika Kendali", desc: "Buat program pembacaan perintah arah ('Maju', 'Mundur', 'Kiri', 'Kanan', 'Berhenti') dari aplikasi smartphone." },
+                    { stepTitle: "5. Pairing Smartphone & Uji Coba", desc: "Nyalakan saklar baterai, hubungkan Bluetooth di HP, lalu uji kelincahan manuver mobil robot." }
+                ],
+                learnings: [
+                    "Memahami prinsip komunikasi serial nirkabel Bluetooth antara smartphone dan mikrokontroler.",
+                    "Menguasai pengaturan polaritas tegangan pada driver motor untuk memutar roda maju dan mundur.",
+                    "Mengetahui pentingnya manajemen catu daya baterai agar mikrokontroler tidak restart saat motor berputar."
+                ]
+            },
+            {
+                id: 2,
+                code: "SKL 2",
+                title: "ROBOT GESTURE",
+                emoji: "🖐️",
+                badgeColor: "bg-[#bce8ff]",
+                photoCaption: "Unit Robot SKL 2 • Kendali Gestur AI",
+                youtubeId: "71Jq_G6cCIE",
+                youtubeUrl: "https://youtu.be/71Jq_G6cCIE?si=H5oTbXwe6sTyz4aV",
+                tagline: "Kontrol Pergerakan Robot Menggunakan Gerakan Tangan / Gestur AI",
+                components: [
+                    "Mikrokontroler (Micro:bit / Arduino Uno / ESP32)",
+                    "Kamera Webcam AI (Teachable Machine) / Sensor MPU6050",
+                    "Modul Komunikasi Serial / Radio Nirkabel",
+                    "Motor Driver & 2x Motor DC Gearbox",
+                    "Chassis Robot Custom + Roda",
+                    "Baterai Li-Ion & Kabel Jumper"
+                ],
+                steps: [
+                    { stepTitle: "1. Pelatihan Model Gestur Tangan", desc: "Latih kelas gestur tangan (Buka / Tutup / Maju / Stop) menggunakan kamera di Teachable Machine atau kalibrasi sensor kemiringan." },
+                    { stepTitle: "2. Perakitan Unit Robot Penerima", desc: "Rakit chassis mobil robot beserta driver motor dan papan kontrol utama yang siap menerima sinyal perintah." },
+                    { stepTitle: "3. Penentuan Ambang Batas Akurasi", desc: "Atur batas keyakinan AI minimal 85% agar robot hanya bergerak saat gestur tangan terbaca dengan jelas." },
+                    { stepTitle: "4. Pemrograman Pengiriman & Eksekusi Gerak", desc: "Hubungkan hasil deteksi gestur ke perintah putaran roda kiri dan kanan secara real-time." },
+                    { stepTitle: "5. Pengujian Responsivitas Gerakan", desc: "Uji kecepatan respons robot saat tangan dibuka, ditutup, atau diarahkan ke kiri dan kanan." }
+                ],
+                learnings: [
+                    "Memahami konsep Human-Machine Interaction (HMI) yang mengendalikan robot tanpa tombol fisik.",
+                    "Belajar menghubungkan klasifikasi gambar kecerdasan buatan (Computer Vision) ke aktuator motor.",
+                    "Melatih teknik kalibrasi pencahayaan agar deteksi gestur selalu akurat."
+                ]
+            },
+            {
+                id: 3,
+                code: "SKL 3",
+                title: "PARKING AI",
+                emoji: "🅿️",
+                badgeColor: "bg-[#d7f5b5]",
+                photoCaption: "Unit Robot & Palang SKL 3 • Parking AI",
+                youtubeId: "_Q1jENGo_lg",
+                youtubeUrl: "https://youtu.be/_Q1jENGo_lg?si=Cmd7_PtIj2y5doXV",
+                tagline: "Sistem Gerbang & Manajemen Lahan Parkir Cerdas Berbasis AI",
+                components: [
+                    "Mikrokontroler (Micro:bit / Arduino / ESP32)",
+                    "Kamera AI Teachable Machine (Deteksi Buka/Tutup Gerbang)",
+                    "Motor Servo SG90 (Palang Pintu Parkir Otomatis)",
+                    "Sensor Ultrasonik HC-SR04 / Sensor IR",
+                    "Layar LED Matrix / LCD I2C Status Slot",
+                    "Maket Gerbang & Mobil Robot Miniatur"
+                ],
+                steps: [
+                    { stepTitle: "1. Pembuatan Maket Lahan & Palang Parkir", desc: "Buat miniatur gerbang parkir menggunakan motor servo SG90 sebagai palang otomatis serta siapkan unit mobil robot." },
+                    { stepTitle: "2. Pelatihan Model AI Buka/Tutup", desc: "Kumpulkan sampel gambar di Teachable Machine untuk mengenali kondisi akses 'Buka' dan 'Tutup' pada gerbang." },
+                    { stepTitle: "3. Wiring Servo & Indikator LED", desc: "Hubungkan sinyal Servo SG90 ke pin PWM mikrokontroler serta atur tampilan ikon centang/silang pada layar LED." },
+                    { stepTitle: "4. Pemrograman Otomatisasi Gerbang", desc: "Program palang agar terbuka (90°) saat AI mendeteksi status BUKA, lalu menutup kembali (0°) setelah kendaraan lewat." },
+                    { stepTitle: "5. Simulasi Alur Masuk Kendaraan", desc: "Uji coba mobil robot melewati gerbang AI dan pastikan palang membuka dan menutup dengan mulus." }
+                ],
+                learnings: [
+                    "Mengintegrasikan kecerdasan buatan (AI Vision) dengan aktuator fisik (Motor Servo) pada sistem Smart Parking.",
+                    "Memahami kontrol sudut derajat PWM pada motor servo SG90.",
+                    "Merancang alur logika kondisi (state machine) agar palang bekerja aman dan tepat waktu."
+                ]
+            },
+            {
+                id: 4,
+                code: "SKL 4",
+                title: "LINE FOLLOWER",
+                emoji: "〰️",
+                badgeColor: "bg-[#ffd1a6]",
+                photoCaption: "Unit Robot SKL 4 • Line Follower",
+                youtubeId: "Cmk_iCb_7RQ",
+                youtubeUrl: "https://youtu.be/Cmk_iCb_7RQ?si=6l8Lb-3y2FcaqEMz",
+                tagline: "Robot Otonom Penelusur Lintasan Garis Hitam/Putih",
+                components: [
+                    "Mikrokontroler (Micro:bit / Arduino Uno)",
+                    "Sensor Garis Inframerah (IR Line Tracking Sensor)",
+                    "Motor Driver L298N / Motor Shield",
+                    "2x Motor DC Gearbox + Roda Traksi",
+                    "Chassis Robot + Roda Bebas (Free Wheel)",
+                    "Baterai & Lintasan Arena Garis Hitam"
+                ],
+                steps: [
+                    { stepTitle: "1. Pemasangan Sensor Garis di Bagian Bawah", desc: "Pasang sensor inframerah kiri dan kanan di bagian depan bawah chassis menghadap lantai dengan jarak ±1 cm." },
+                    { stepTitle: "2. Kalibrasi Sensitivitas Sensor IR", desc: "Uji pembacaan sensor di atas permukaan putih dan garis lakban hitam hingga indikator LED sensor merespons akurat." },
+                    { stepTitle: "3. Pengkabelan Sensor & Driver Motor", desc: "Hubungkan pin output sensor garis ke pin input digital/analog mikrokontroler serta sambungkan driver motor." },
+                    { stepTitle: "4. Penulisan Algoritma Koreksi Belok", desc: "Program logika navigasi: kedua sensor di putih → maju; sensor kiri kena hitam → belok kiri; sensor kanan kena hitam → belok kanan." },
+                    { stepTitle: "5. Uji Lintasan Lurus & Tikungan", desc: "Sesuaikan kecepatan PWM motor agar robot tetap stabil mengikuti jalur tikungan tanpa keluar lintasan." }
+                ],
+                learnings: [
+                    "Memahami prinsip pemantulan cahaya inframerah pada permukaan warna gelap dan terang.",
+                    "Menerapkan sistem kendali umpan balik (closed-loop feedback control) secara otonom.",
+                    "Melatih ketelitian kalibrasi sensor dan tuning kecepatan motor."
+                ]
+            },
+            {
+                id: 5,
+                code: "SKL 5",
+                title: "TRANSPORTER",
+                emoji: "🦾",
+                badgeColor: "bg-[#e2c6ff]",
+                photoCaption: "Unit Robot SKL 5 • Robot Transporter",
+                youtubeId: "F_buEXakyeA",
+                youtubeUrl: "https://youtu.be/F_buEXakyeA?si=mYVT5b6lt-ft9Mji",
+                tagline: "Robot Pengangkut & Pemindah Barang dengan Mekanisme Gripper",
+                components: [
+                    "Mikrokontroler (Micro:bit / Arduino Uno)",
+                    "Mekanisme Lengan Capit (Gripper) + Motor Servo",
+                    "Motor Driver & 2x Motor DC Gearbox",
+                    "Chassis Robot Pengangkut Kokoh + Bak Muatan",
+                    "Modul Kontrol Nirkabel (Bluetooth / Radio)",
+                    "Baterai Kapasitas Tinggi & Objek Target"
+                ],
+                steps: [
+                    { stepTitle: "1. Perakitan Chassis Pengangkut & Gripper", desc: "Rakit bodi mobil robot pengangkut yang kokoh serta pasang mekanisme capit/penahan barang di bagian depan." },
+                    { stepTitle: "2. Pengaturan Sudut Buka-Tutup Servo", desc: "Kalibrasi sudut buka (open) dan tutup (close) servo capit melalui kode agar mencengkeram objek dengan pas." },
+                    { stepTitle: "3. Integrasi Roda Penggerak & Sistem Kontrol", desc: "Hubungkan motor penggerak roda, servo gripper, dan penerima sinyal nirkabel ke papan mikrokontroler." },
+                    { stepTitle: "4. Pemrograman Gerakan Navigasi + Capit", desc: "Gabungkan kontrol arah jalan robot dengan tombol khusus untuk membuka dan menutup capit pengangkut." },
+                    { stepTitle: "5. Simulasi Misi Pemindahan Barang", desc: "Jalankan robot mendekati barang, tutup capit, bawa menuju zona tujuan, lalu buka capit untuk meletakkan barang." }
+                ],
+                learnings: [
+                    "Menggabungkan sistem mobilitas robot beroda dengan aktuator mekanik pemindah barang.",
+                    "Memahami keseimbangan titik berat (center of gravity) robot saat membawa muatan.",
+                    "Mengelola pembagian daya baterai antara motor penggerak dan motor servo."
+                ]
+            }
+        ];
+
+        let activeSklFilter = 'ALL';
+
+        function renderSklTabs() {
+            const tabsContainer = document.getElementById('sklTabsContainer');
+            const allBtnActive = activeSklFilter === 'ALL';
+
+            let html = `
+                <button 
+                    onclick="playCuteClick(); selectSklTab('ALL')"
+                    class="pill-btn ${allBtnActive ? 'bg-[#14533c] text-white scale-105' : 'bg-white text-[#3d352e]'} rounded-2xl p-3 text-left flex flex-col justify-between cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="font-pixel text-lg sm:text-xl font-bold ${allBtnActive ? 'text-yellow-300' : 'text-[#e14164]'}">SEMUA</span>
+                        <span class="text-xl">🌈</span>
+                    </div>
+                    <div class="font-display font-bold text-xs sm:text-sm leading-tight">
+                        ALL (SKL 1 – 5)
+                    </div>
+                </button>
+            `;
+
+            html += sklData.map(item => {
+                const isActive = activeSklFilter === item.id;
+                return `
+                    <button 
+                        onclick="playCuteClick(); selectSklTab(${item.id})"
+                        class="pill-btn ${isActive ? 'bg-[#14533c] text-white scale-105' : item.badgeColor + ' text-[#3d352e]'} rounded-2xl p-3 text-left flex flex-col justify-between cursor-pointer">
+                        <div class="flex items-center justify-between w-full mb-1">
+                            <span class="font-pixel text-lg sm:text-xl font-bold ${isActive ? 'text-yellow-300' : 'text-[#4c4338]'}">${item.code}</span>
+                            <span class="text-xl">${item.emoji}</span>
+                        </div>
+                        <div class="font-display font-bold text-xs sm:text-sm leading-tight">
+                            ${item.title}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            tabsContainer.innerHTML = html;
+        }
+
+        function renderSklCards() {
+            const container = document.getElementById('sklCardsListContainer');
+            const itemsToShow = activeSklFilter === 'ALL' 
+                ? sklData 
+                : sklData.filter(s => s.id === activeSklFilter);
+
+            container.innerHTML = itemsToShow.map(current => {
+                const photoSrc = customSklPhotos[current.id] || defaultRobotPhotoDataUrl;
+                const thumbUrl = `https://img.youtube.com/vi/${current.youtubeId}/hqdefault.jpg`;
+
+                return `
+                <article class="bg-[#fffdf5] scrap-card rounded-3xl p-5 sm:p-8 relative">
+                    <div class="washi-tape w-28 h-7 absolute -top-3.5 left-8 -rotate-3"></div>
+                    <div class="washi-tape washi-pink w-28 h-7 absolute -top-3.5 right-8 rotate-3"></div>
+
+                    <!-- Header Kartu SKL -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-dashed border-[#c7bea8] pb-5 mb-6">
+                        <div>
+                            <div class="flex items-center gap-2.5 mb-2">
+                                <span class="${current.badgeColor} border-2 border-[#4c4338] rounded-full px-4 py-0.5 font-pixel text-xl font-bold text-[#3d352e]">
+                                    ${current.code}
+                                </span>
+                                <span class="bg-white border-2 border-[#4c4338] rounded-full px-3 py-0.5 font-hand text-base font-bold text-[#63584c]">
+                                    Personal Project • arin/8b
+                                </span>
+                            </div>
+                            <h3 class="font-editorial font-black text-2xl sm:text-4xl text-[#14533c] flex items-center gap-3">
+                                <span>${current.emoji}</span>
+                                <span>${current.title}</span>
+                            </h3>
+                            <p class="font-hand text-lg sm:text-xl text-[#5e5347] mt-1">${current.tagline}</p>
+                        </div>
+
+                        <a href="${current.youtubeUrl}" target="_blank" rel="noopener noreferrer" onclick="playCuteClick()"
+                           class="pill-btn bg-[#ff4d4d] hover:bg-[#e63939] text-white font-display font-semibold px-5 py-3 rounded-2xl text-sm sm:text-base inline-flex items-center gap-2 self-start md:self-center">
+                            <span>▶</span> Buka Video di YouTube
+                        </a>
+                    </div>
+
+                    <!-- BARIS 1: KOMPONEN & PENJELASAN (KIRI) + FOTO PROJEK POLAROID (KANAN) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center mb-8">
+                        <!-- Komponen yang Dipakai -->
+                        <div class="lg:col-span-7 bg-[#f7f9f0] border-2 border-[#4c4338] rounded-2xl p-5">
+                            <h4 class="font-display font-bold text-lg sm:text-xl text-[#3d352e] flex items-center gap-2 mb-3">
+                                <span>🧰</span> Komponen yang Dipakai (${current.code})
+                            </h4>
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                ${current.components.map(comp => `
+                                    <li class="flex items-start gap-2 bg-white border border-[#4c4338]/40 rounded-xl px-3 py-2 shadow-xs">
+                                        <span class="text-green-600 font-bold mt-0.5">✦</span>
+                                        <span class="font-body font-semibold text-xs sm:text-sm text-[#3d352e]">${comp}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- Foto Projek Robot di Samping Penjelasan (Polaroid Frame) -->
+                        <div class="lg:col-span-5 flex flex-col items-center">
+                            <div class="polaroid-frame rounded-2xl max-w-sm w-full transform rotate-1 relative">
+                                <div class="washi-tape washi-blue w-24 h-6 absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+                                <div class="relative aspect-[4/3] w-full rounded-xl overflow-hidden border-2 border-[#4c4338] bg-[#e8e2d5]">
+                                    <img 
+                                        src="${photoSrc}" 
+                                        alt="Foto Projek ${current.code} - ${current.title}" 
+                                        class="w-full h-full object-cover"
+                                    >
+                                    <span class="absolute top-2 left-2 bg-[#ffe27a] border border-[#4c4338] rounded-full px-2.5 py-0.5 font-pixel text-sm font-bold text-[#3d352e]">
+                                        📷 FOTO ${current.code}
+                                    </span>
+                                </div>
+                                <div class="mt-3 flex items-center justify-between gap-2 px-1">
+                                    <span class="font-hand text-base sm:text-lg font-bold text-[#3d352e]">
+                                        ${current.photoCaption}
+                                    </span>
+                                    <button 
+                                        type="button"
+                                        onclick="triggerSklPhotoUpload(${current.id})"
+                                        class="bg-[#fff3a1] hover:bg-[#ffe45e] border border-[#4c4338] rounded-full px-2.5 py-0.5 font-display font-bold text-xs text-[#3d352e] shrink-0 cursor-pointer">
+                                        + Ganti Foto
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BARIS 2: VIDEO TUTORIAL YOUTUBE ANTI-ERROR + PEMBELAJARAN -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 mb-8">
+                        <!-- Pemutar Video YouTube dengan Thumbnail Asli Anti-Error -->
+                        <div class="lg:col-span-7">
+                            <div class="bg-gingham-green p-3.5 sm:p-4 rounded-2xl border-2 border-[#4c4338]">
+                                <div class="flex items-center justify-between mb-2 px-1">
+                                    <span class="font-display font-bold text-sm sm:text-base text-[#3d352e] flex items-center gap-1.5">
+                                        <span>🎬</span> Video Tutorial (${current.code})
+                                    </span>
+                                    <a href="${current.youtubeUrl}" target="_blank" rel="noopener noreferrer" onclick="playCuteClick()" class="font-pixel text-base text-[#14533c] underline bg-white/85 px-2.5 py-0.5 rounded-full border border-[#4c4338]/30 hover:bg-white">
+                                        Buka di YouTube ↗
+                                    </a>
+                                </div>
+                                <div id="yt-player-box-${current.id}" class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-[#4c4338] bg-black shadow-inner group cursor-pointer" onclick="playInlineYoutube(${current.id}, '${current.youtubeId}')">
+                                    <img 
+                                        src="${thumbUrl}" 
+                                        onerror="this.src='https://placehold.co/640x360/2b2927/ffe27a?text=Video+Tutorial+${current.code}'"
+                                        alt="Thumbnail Video Tutorial ${current.code}" 
+                                        class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-300"
+                                    >
+                                    <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex flex-col items-center justify-center p-4 text-center">
+                                        <div class="w-16 h-12 bg-[#ff0000] group-hover:bg-[#d90000] rounded-2xl flex items-center justify-center shadow-lg border-2 border-white transform group-hover:scale-110 transition-transform">
+                                            <svg class="w-7 h-7 text-white fill-current ml-1" viewBox="0 0 24 24">
+                                                <polygon points="5,3 19,12 5,21"/>
+                                            </svg>
+                                        </div>
+                                        <span class="mt-2.5 bg-black/80 text-white font-display font-semibold text-xs sm:text-sm px-3.5 py-1 rounded-full border border-white/30">
+                                            ▶ Klik untuk Putar Video ${current.code} di Sini
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- Bar Kontrol Bawah Video agar selalu mulus di browser maupun lokal -->
+                                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                                    <button 
+                                        type="button"
+                                        id="yt-toggle-btn-${current.id}"
+                                        onclick="playInlineYoutube(${current.id}, '${current.youtubeId}')"
+                                        class="bg-white hover:bg-[#fff3a1] border-2 border-[#4c4338] rounded-full px-3 py-1 font-display font-bold text-xs text-[#3d352e] cursor-pointer shadow-[2px_2px_0px_#4c4338]">
+                                        ▶ Putar di Sini
+                                    </button>
+                                    <span class="font-hand text-xs sm:text-sm text-[#4c4338]">
+                                        Jika dibuka dari file lokal (file://) &amp; diblokir YouTube, klik <b>Buka di YouTube ↗</b>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pembelajaran yang Didapatkan -->
+                        <div class="lg:col-span-5 bg-[#fff8dc] border-2 border-[#4c4338] rounded-2xl p-5 flex flex-col justify-center relative">
+                            <div class="washi-tape w-20 h-5 absolute -top-2.5 right-6 rotate-2"></div>
+                            <h4 class="font-display font-bold text-lg sm:text-xl text-[#3d352e] flex items-center gap-2 mb-3">
+                                <span>💡</span> Pembelajaran yang Didapatkan
+                            </h4>
+                            <div class="space-y-3">
+                                ${current.learnings.map((learn, i) => `
+                                    <div class="bg-white border-2 border-[#4c4338] rounded-xl p-3 shadow-[3px_3px_0px_#4c4338]">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="bg-[#ff9eb5] border border-[#4c4338] rounded-full w-6 h-6 flex items-center justify-center font-pixel text-sm font-bold">0${i + 1}</span>
+                                            <span class="font-display font-bold text-xs uppercase tracking-wider text-[#63584c]">Insight ${current.code}</span>
+                                        </div>
+                                        <p class="font-hand text-base text-[#3d352e] leading-snug">
+                                            ${learn}
+                                        </p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BARIS 3: TATA CARA PEMBUATAN -->
+                    <div class="bg-white border-2 border-[#4c4338] rounded-2xl p-5 sm:p-6">
+                        <h4 class="font-display font-bold text-xl sm:text-2xl text-[#3d352e] flex items-center gap-2 mb-4">
+                            <span>🛠️</span> Tata Cara Pembuatan ${current.code} (${current.title})
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${current.steps.map(st => `
+                                <div class="bg-[#fbf9f2] border border-[#4c4338]/40 rounded-xl p-4 border-l-4 border-l-[#82b35a]">
+                                    <h5 class="font-display font-bold text-base text-[#14533c]">${st.stepTitle}</h5>
+                                    <p class="font-body text-xs sm:text-sm text-[#4c4338] mt-1.5 leading-relaxed">${st.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function playInlineYoutube(sklId, youtubeId) {
+            playCuteClick();
+            const box = document.getElementById(`yt-player-box-${sklId}`);
+            const toggleBtn = document.getElementById(`yt-toggle-btn-${sklId}`);
+            if (!box) return;
+
+            box.onclick = null;
+            box.classList.remove('cursor-pointer', 'group');
+
+            // Gunakan domain youtube-nocookie.com dengan parameter standar agar pemutaran inline mulus
+            const embedSrc = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+            box.innerHTML = `
+                <iframe 
+                    class="w-full h-full"
+                    src="${embedSrc}" 
+                    title="Video Tutorial SKL ${sklId}"
+                    frameborder="0" 
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen>
+                </iframe>
+            `;
+
+            if (toggleBtn) {
+                toggleBtn.innerText = '↺ Tampilkan Thumbnail';
+                toggleBtn.onclick = function() {
+                    resetInlineYoutube(sklId, youtubeId);
+                };
+            }
+        }
+
+        function resetInlineYoutube(sklId, youtubeId) {
+            playCuteClick();
+            const box = document.getElementById(`yt-player-box-${sklId}`);
+            const toggleBtn = document.getElementById(`yt-toggle-btn-${sklId}`);
+            if (!box) return;
+
+            const thumbUrl = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+            box.classList.add('cursor-pointer', 'group');
+            box.onclick = function() {
+                playInlineYoutube(sklId, youtubeId);
+            };
+            box.innerHTML = `
+                <img 
+                    src="${thumbUrl}" 
+                    onerror="this.src='https://placehold.co/640x360/2b2927/ffe27a?text=Video+Tutorial+SKL+${sklId}'"
+                    alt="Thumbnail Video Tutorial SKL ${sklId}" 
+                    class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-300"
+                >
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex flex-col items-center justify-center p-4 text-center">
+                    <div class="w-16 h-12 bg-[#ff0000] group-hover:bg-[#d90000] rounded-2xl flex items-center justify-center shadow-lg border-2 border-white transform group-hover:scale-110 transition-transform">
+                        <svg class="w-7 h-7 text-white fill-current ml-1" viewBox="0 0 24 24">
+                            <polygon points="5,3 19,12 5,21"/>
+                        </svg>
+                    </div>
+                    <span class="mt-2.5 bg-black/80 text-white font-display font-semibold text-xs sm:text-sm px-3.5 py-1 rounded-full border border-white/30">
+                        ▶ Klik untuk Putar Video SKL ${sklId} di Sini
+                    </span>
+                </div>
+            `;
+
+            if (toggleBtn) {
+                toggleBtn.innerText = '▶ Putar di Sini';
+                toggleBtn.onclick = function() {
+                    playInlineYoutube(sklId, youtubeId);
+                };
+            }
+        }
+
+        function selectSklTab(filterVal) {
+            activeSklFilter = filterVal;
+            renderSklTabs();
+            renderSklCards();
+        }
+
+        /* ========================================================= */
+        /* 5. TEACHABLE MACHINE LIVE AI (GAMBAR KITA + BUKA/TUTUP)   */
+        /* ========================================================= */
+        const DEFAULT_TM_URL = "https://teachablemachine.withgoogle.com/models/NSrE-clIQ0/";
+        let tmModel = null;
+        let tmWebcam = null;
+        let isRunning = false;
+        let isDemoMode = false;
+        let animationFrameId = null;
+
+        function showToast(title, message, icon = "✨") {
+            const toast = document.getElementById('customToast');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMessage').innerText = message;
+            document.getElementById('toastIcon').innerText = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(hideToast, 4500);
+        }
+
+        function hideToast() {
+            document.getElementById('customToast').classList.add('hidden');
+        }
+
+        function updateAIStatus(text, dotClass) {
+            document.getElementById('statusText').innerText = text;
+            document.getElementById('statusDot').className = `w-3 h-3 rounded-full ${dotClass}`;
+        }
+
+        async function initTeachableMachine(silentAutoStart = false) {
+            if (!silentAutoStart) playCuteClick();
+            const inputEl = document.getElementById('tmModelUrl');
+            const rawUrl = (inputEl.value.trim() || DEFAULT_TM_URL);
+            inputEl.value = rawUrl;
+
+            const baseUrl = rawUrl.endsWith('/') ? rawUrl : rawUrl + '/';
+            const modelURL = baseUrl + "model.json";
+            const metadataURL = baseUrl + "metadata.json";
+
+            try {
+                stopTeachableMachine(false);
+                updateAIStatus("MEMUAT KAMERA & AI...", "bg-blue-500 animate-ping");
+
+                tmModel = await tmImage.load(modelURL, metadataURL);
+
+                const flip = true;
+                tmWebcam = new tmImage.Webcam(480, 360, flip);
+                await tmWebcam.setup();
+                await tmWebcam.play();
+
+                isRunning = true;
+                isDemoMode = false;
+
+                document.getElementById('webcam-placeholder').classList.add('hidden');
+                document.getElementById('demo-canvas-overlay').classList.add('hidden');
+                document.getElementById('liveCamBadge').classList.remove('hidden');
+                document.getElementById('camOverlayStateBadge').classList.remove('hidden');
+
+                const webcamContainer = document.getElementById('webcam-container');
+                webcamContainer.innerHTML = '';
+                tmWebcam.canvas.className = "w-full h-full object-cover rounded-xl";
+                webcamContainer.appendChild(tmWebcam.canvas);
+                webcamContainer.classList.remove('hidden');
+
+                document.getElementById('btnCameraOff').disabled = false;
+
+                renderPredictionBars(tmModel.getClassLabels());
+                updateAIStatus("KAMERA: ON (AKTIF)", "bg-green-500 animate-pulse");
+                if (!silentAutoStart) {
+                    showToast("Kamera ON!", "Gambar kamera aktif & mendeteksi BUKA / TUTUP!", "🎉");
+                }
+
+                window.requestAnimationFrame(predictionLoop);
+            } catch (error) {
+                console.warn("Webcam auto-start/setup info:", error);
+                updateAIStatus("KLIK ON / DEMO", "bg-amber-500");
+                if (!silentAutoStart) {
+                    showToast("Izin Kamera Diperlukan", "Klik Allow/Izinkan pada popup kamera browser, atau gunakan Mode Demo Simulasi (Buka / Tutup)!", "📷");
+                }
+            }
+        }
+
+        async function predictionLoop() {
+            if (!isRunning || !tmWebcam || !tmModel) return;
+            tmWebcam.update();
+            const prediction = await tmModel.predict(tmWebcam.canvas);
+            updatePredictionUI(prediction);
+            animationFrameId = window.requestAnimationFrame(predictionLoop);
+        }
+
+        function stopTeachableMachine(notify = true) {
+            isRunning = false;
+            isDemoMode = false;
+
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+
+            if (tmWebcam) {
+                try {
+                    if (tmWebcam.webcam && tmWebcam.webcam.srcObject) {
+                        tmWebcam.webcam.srcObject.getTracks().forEach(track => track.stop());
+                    }
+                    tmWebcam.stop();
+                } catch (e) {}
+                tmWebcam = null;
+            }
+
+            document.getElementById('webcam-container').classList.add('hidden');
+            document.getElementById('webcam-container').innerHTML = '';
+            document.getElementById('demo-canvas-overlay').classList.add('hidden');
+            document.getElementById('liveCamBadge').classList.add('hidden');
+            document.getElementById('camOverlayStateBadge').classList.add('hidden');
+            document.getElementById('webcam-placeholder').classList.remove('hidden');
+            document.getElementById('btnCameraOff').disabled = true;
+
+            const bigCard = document.getElementById('openCloseBigCard');
+            bigCard.className = "bg-white border-3 border-[#4c4338] rounded-2xl p-5 mb-5 text-center shadow-[4px_4px_0px_#4c4338] transition-colors duration-300";
+            document.getElementById('openCloseStatusBig').innerText = "⏹ KAMERA OFF";
+            document.getElementById('topPredictionLabel').innerText = "Kelas: -";
+            document.getElementById('topPredictionScore').innerText = "Akurasi: 0%";
+
+            updateAIStatus("KAMERA: OFF", "bg-amber-500");
+
+            if (notify) {
+                playCuteClick();
+                showToast("Kamera OFF", "Kamera berhasil dimatikan.", "⏹");
+            }
+        }
+
+        function renderPredictionBars(labels) {
+            const barColors = ["bg-[#7ac16c]", "bg-[#ff866b]", "bg-[#6ec1f5]", "bg-[#ffd166]", "bg-[#c792ea]"];
+            const container = document.getElementById('label-container');
+            container.innerHTML = labels.map((label, idx) => `
+                <div>
+                    <div class="flex justify-between font-display text-sm font-semibold mb-1">
+                        <span id="pred-name-${idx}">${label}</span>
+                        <span id="pred-val-${idx}">0%</span>
+                    </div>
+                    <div class="w-full h-4 bg-white border-2 border-[#4c4338] rounded-full overflow-hidden">
+                        <div id="pred-bar-${idx}" class="h-full ${barColors[idx % barColors.length]} rounded-full transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function evaluateOpenCloseState(className, index) {
+            const lower = className.toLowerCase();
+            if (lower.includes('tutup') || lower.includes('close') || lower.includes('closed') || lower.includes('kepal') || lower.includes('stop')) {
+                return 'TUTUP';
+            }
+            if (lower.includes('buka') || lower.includes('open') || lower.includes('terbuka') || lower.includes('maju')) {
+                return 'BUKA';
+            }
+            return index === 1 ? 'TUTUP' : 'BUKA';
+        }
+
+        function updatePredictionUI(predictions) {
+            let highest = { className: "-", probability: 0, index: 0 };
+
+            predictions.forEach((p, idx) => {
+                const percent = Math.round(p.probability * 100);
+                const valEl = document.getElementById(`pred-val-${idx}`);
+                const barEl = document.getElementById(`pred-bar-${idx}`);
+                if (valEl) valEl.innerText = `${percent}%`;
+                if (barEl) barEl.style.width = `${percent}%`;
+
+                if (p.probability > highest.probability) {
+                    highest = { className: p.className, probability: p.probability, index: idx };
+                }
+            });
+
+            const state = evaluateOpenCloseState(highest.className, highest.index);
+            const bigCard = document.getElementById('openCloseBigCard');
+            const bigStatus = document.getElementById('openCloseStatusBig');
+            const camBadge = document.getElementById('camOverlayStateBadge');
+
+            if (state === 'BUKA') {
+                bigCard.className = "bg-[#e3f9dc] border-3 border-[#4c4338] rounded-2xl p-5 mb-5 text-center shadow-[4px_4px_0px_#4c4338] transition-colors duration-200";
+                bigStatus.innerHTML = `<span class="text-[#146c2e]">🟢 BUKA (OPEN)</span>`;
+                camBadge.innerHTML = `<span class="text-[#146c2e]">🟢 TERDETEKSI: BUKA (OPEN)</span>`;
+            } else {
+                bigCard.className = "bg-[#ffe2e2] border-3 border-[#4c4338] rounded-2xl p-5 mb-5 text-center shadow-[4px_4px_0px_#4c4338] transition-colors duration-200";
+                bigStatus.innerHTML = `<span class="text-[#b81d24]">🔴 TUTUP (CLOSED)</span>`;
+                camBadge.innerHTML = `<span class="text-[#b81d24]">🔴 TERDETEKSI: TUTUP (CLOSED)</span>`;
+            }
+
+            document.getElementById('topPredictionLabel').innerText = `Kelas Model: ${highest.className}`;
+            document.getElementById('topPredictionScore').innerText = `Akurasi: ${Math.round(highest.probability * 100)}%`;
+        }
+
+        function startDemoSimulation() {
+            playCuteClick();
+            stopTeachableMachine(false);
+            isDemoMode = true;
+            document.getElementById('webcam-placeholder').classList.add('hidden');
+            document.getElementById('webcam-container').classList.add('hidden');
+            document.getElementById('demo-canvas-overlay').classList.remove('hidden');
+            document.getElementById('camOverlayStateBadge').classList.remove('hidden');
+            document.getElementById('btnCameraOff').disabled = false;
+
+            renderPredictionBars(["Buka (Open)", "Tutup (Close)"]);
+            updateAIStatus("MODE DEMO BUKA/TUTUP", "bg-blue-500 animate-pulse");
+            setDemoBukaTutup('BUKA');
+            showToast("Mode Demo Aktif", "Pilih tombol Simulasi BUKA atau Simulasi TUTUP di layar!", "✨");
+        }
+
+        function setDemoBukaTutup(mode) {
+            playCuteClick();
+            if (mode === 'BUKA') {
+                document.getElementById('demoEmojiVisual').innerText = '🖐️';
+                updatePredictionUI([
+                    { className: "Buka (Open)", probability: 0.96 },
+                    { className: "Tutup (Close)", probability: 0.04 }
+                ]);
+            } else {
+                document.getElementById('demoEmojiVisual').innerText = '✊';
+                updatePredictionUI([
+                    { className: "Buka (Open)", probability: 0.05 },
+                    { className: "Tutup (Close)", probability: 0.95 }
+                ]);
+            }
+        }
+
+        /* ========================================================= */
+        /* 6. CATATAN REFLEKSI PRIBADI (LOCALSTORAGE)                */
+        /* ========================================================= */
+        function savePersonalReflection() {
+            playCuteClick();
+            const input = document.getElementById('personalNoteInput');
+            const display = document.getElementById('savedNoteDisplay');
+            const val = input.value.trim();
+            if (!val) {
+                showToast("Catatan Kosong", "Tulis dulu kesan atau catatan belajarmu sebelum menyimpan yaa!", "✍️");
+                return;
+            }
+            try { localStorage.setItem('arin8b_reflection_note', val); } catch (e) {}
+            display.innerText = `📌 Catatan Tersimpan: "${val}"`;
+            display.classList.remove('hidden');
+            showToast("Catatan Tersimpan!", "Refleksi pribadimu berhasil disimpan.", "💾");
+        }
+
+        function loadSavedReflection() {
+            try {
+                const saved = localStorage.getItem('arin8b_reflection_note');
+                if (saved) {
+                    document.getElementById('personalNoteInput').value = saved;
+                    const display = document.getElementById('savedNoteDisplay');
+                    display.innerText = `📌 Catatan Tersimpan: "${saved}"`;
+                    display.classList.remove('hidden');
+                }
+            } catch (e) {}
+        }
+
+        /* ========================================================= */
+        /* 7. RATING 5 BINTANG EMAS 3D FACETED + KONFETI             */
+        /* ========================================================= */
+        let currentStarRating = 5;
+
+        const ratingMessages = {
+            1: "⭐ 1/5 Bintang — Terima kasih masukannya, semangat terus belajar Arin/8b!",
+            2: "⭐⭐ 2/5 Bintang — Awal yang bagus, terus tingkatkan eksperimen robotiknya!",
+            3: "⭐⭐⭐ 3/5 Bintang — Bagus sekali! Dokumentasi SKL 1–5 sudah rapi dan jelas.",
+            4: "⭐⭐⭐⭐ 4/5 Bintang — Hebat banget Arin/8b! Website dan proyek robotiknya kreatif!",
+            5: "⭐⭐⭐⭐⭐ 5/5 Bintang — Sempurna! Keren banget Personal Project Arin/8b! ✨🚀"
+        };
+
+        function createFacetedGoldStarSVG() {
+            return `
+                <svg viewBox="0 0 100 100" class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20">
+                    <polygon points="50,5 63,35 96,38 71,60 79,92 50,75 21,92 29,60 4,38 37,35" fill="#E5A91A"/>
+                    <polygon points="50,5 50,52 37,35" fill="#FFD43B"/>
+                    <polygon points="50,5 63,35 50,52" fill="#F5B81D"/>
+                    <polygon points="4,38 37,35 50,52" fill="#FFE066"/>
+                    <polygon points="4,38 50,52 29,60" fill="#F5B81D"/>
+                    <polygon points="96,38 50,52 63,35" fill="#FFD43B"/>
+                    <polygon points="96,38 71,60 50,52" fill="#D99814"/>
+                    <polygon points="21,92 29,60 50,52" fill="#FFD43B"/>
+                    <polygon points="21,92 50,52 50,75" fill="#E5A91A"/>
+                    <polygon points="79,92 50,75 50,52" fill="#F5B81D"/>
+                    <polygon points="79,92 50,52 71,60" fill="#CC8B10"/>
+                </svg>
+            `;
+        }
+
+        function spawnConfettiBurst() {
+            const colors = ['#ff9eb5', '#ffe27a', '#82b35a', '#98d6f5', '#ffb86c'];
+            for (let i = 0; i < 28; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece rounded-sm';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.backgroundColor = colors[i % colors.length];
+                el.style.animationDuration = (1.6 + Math.random() * 1.2) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+        }
+
+        function renderStarRating() {
+            const container = document.getElementById('starRatingContainer');
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const isActive = i <= currentStarRating;
+                html += `
+                    <button 
+                        type="button"
+                        onclick="setStarRating(${i})"
+                        aria-label="Beri ${i} bintang"
+                        class="star-btn cursor-pointer focus:outline-none ${isActive ? 'star-active' : 'star-inactive'}">
+                        ${createFacetedGoldStarSVG()}
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+            document.getElementById('ratingFeedbackText').innerText = ratingMessages[currentStarRating];
+        }
+
+        function setStarRating(rating) {
+            currentStarRating = rating;
+            playStarChime(rating);
+            renderStarRating();
+            if (rating >= 4) spawnConfettiBurst();
+            showToast(`Rating ${rating}/5 Bintang!`, `Terima kasih sudah menilai Personal Project made by arin/8b.`, "⭐");
+        }
+
+        function copyFullSourceCode() {
+            playCuteClick();
+            const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = fullHtml;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Full Code Tersalin!", "Seluruh kode index.html sudah disalin ke clipboard.", "📋");
+            } catch (e) {
+                showToast("Info Salin", "Gunakan tombol Download/Salin di panel editor kanan atas.", "ℹ️");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Inisialisasi saat halaman siap
+        window.addEventListener('DOMContentLoaded', () => {
+            defaultRobotPhotoDataUrl = generateDefaultRobotProjectImage();
+            renderSklTabs();
+            renderSklCards();
+            renderStarRating();
+            loadSavedReflection();
+        });
+    </script>
+</body>
+</html>
